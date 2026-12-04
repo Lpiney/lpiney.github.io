@@ -7,27 +7,40 @@ const enabled = repo && repoId && categoryId;
 ---
 
 {enabled && (
-  <section class="comments" aria-label="Comments">
+  <section
+    class="comments"
+    aria-label="Comments"
+    data-giscus-mount
+    data-repo={repo}
+    data-repo-id={repoId}
+    data-category={category}
+    data-category-id={categoryId}
+  >
     <p class="eyebrow">
       <span class="zh-only">讨论区</span>
       <span class="en-only">Discussion</span>
     </p>
-    <script
-      is:inline
-      src="https://giscus.app/client.js"
-      data-repo={repo}
-      data-repo-id={repoId}
-      data-category={category}
-      data-category-id={categoryId}
-      data-mapping="pathname"
-      data-strict="0"
-      data-reactions-enabled="1"
-      data-emit-metadata="0"
-      data-input-position="bottom"
-      data-theme="transparent_dark"
-      data-lang="zh-CN"
-      crossorigin="anonymous"
-      async
-    ></script>
+    <script is:inline>
+      (() => {
+        const container = document.querySelector('[data-giscus-mount]');
+        if (!container || container.querySelector('script[src*="giscus.app"]')) return;
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.dataset.repo = container.dataset.repo || '';
+        script.dataset.repoId = container.dataset.repoId || '';
+        script.dataset.category = container.dataset.category || 'Announcements';
+        script.dataset.categoryId = container.dataset.categoryId || '';
+        script.dataset.mapping = 'pathname';
+        script.dataset.strict = '0';
+        script.dataset.reactionsEnabled = '1';
+        script.dataset.emitMetadata = '0';
+        script.dataset.inputPosition = 'bottom';
+        script.dataset.theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'transparent_dark';
+        script.dataset.lang = document.documentElement.dataset.lang === 'en' ? 'en' : 'zh-CN';
+        container.appendChild(script);
+      })();
+    </script>
   </section>
 )}

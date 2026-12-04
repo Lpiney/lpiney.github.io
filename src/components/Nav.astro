@@ -1,41 +1,85 @@
 ---
-const { active = 'home' } = Astro.props;
+const { active = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const links = [
+  { id: 'home', href: base, zh: '首页', en: 'Home' },
+  { id: 'start', href: `${base}start/`, zh: '从这里开始', en: 'Start here' },
+  { id: 'archive', href: `${base}archive/`, zh: '归档', en: 'Archive' },
+  { id: 'lab', href: `${base}lab/`, zh: '实验室', en: 'Lab' },
+  { id: 'about', href: `${base}about/`, zh: '关于', en: 'About' },
+];
 ---
 
-<header class="nav-shell">
+<header class="nav-shell" data-nav-shell>
   <nav class="nav container" aria-label="Primary navigation">
-    <a class="brand" href={base} aria-label="Bruce Blog home">
-      <span>✦</span> BRUCE<span class="brand-fade">.LOG</span>
+    <a class="brand" href={base} aria-label="Bruce Log home">
+      <span aria-hidden="true">✦</span> BRUCE<span class="brand-fade">.LOG</span>
     </a>
     <div class="nav-links">
-      <a class:list={[{ active: active === 'home' }]} href={base}>
-        <span class="zh-only">首页</span>
-        <span class="en-only">Home</span>
-      </a>
-      <a class:list={[{ active: active === 'start' }]} href={`${base}start/`}>
-        <span class="zh-only">从这里开始</span>
-        <span class="en-only">Start here</span>
-      </a>
-      <a class:list={[{ active: active === 'archive' }]} href={`${base}archive/`}>
-        <span class="zh-only">归档</span>
-        <span class="en-only">Archive</span>
-      </a>
-      <a class:list={[{ active: active === 'lab' }]} href={`${base}lab/`}>
-        <span class="zh-only">实验室</span>
-        <span class="en-only">Lab</span>
-      </a>
-      <a class:list={[{ active: active === 'about' }]} href={`${base}about/`}>
-        <span class="zh-only">关于</span>
-        <span class="en-only">About</span>
-      </a>
+      {links.map((link) => (
+        <a class:list={[{ active: active === link.id }]} href={link.href}>
+          <span class="zh-only">{link.zh}</span>
+          <span class="en-only">{link.en}</span>
+        </a>
+      ))}
     </div>
-    <button class="language-toggle" type="button" data-language-toggle aria-label="Switch language">
-      <span data-lang-mark="zh">中</span>
-      <span class="lang-sep" aria-hidden="true">
-        /
-      </span>
-      <span data-lang-mark="en">EN</span>
-    </button>
+    <div class="nav-controls">
+      <button class="language-toggle" type="button" data-language-toggle aria-label="Switch language">
+        <span data-lang-mark="zh">中</span>
+        <span class="lang-sep" aria-hidden="true">
+          /
+        </span>
+        <span data-lang-mark="en">EN</span>
+      </button>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深浅主题" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+          <path
+            d="M15.8 11.7A6.5 6.5 0 0 1 8.3 4.2a6.5 6.5 0 1 0 7.5 7.5Z"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.6"></circle>
+          <path
+            d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7 14 6M6 14l-1.3 1.3"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+      </button>
+      <button
+        class="nav-menu-toggle"
+        type="button"
+        data-nav-toggle
+        aria-label="展开导航菜单"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+      >
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+          <path class="bar-top" d="M3.5 6.5h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+          <path
+            class="bar-bottom"
+            d="M3.5 13.5h13"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+      </button>
+    </div>
   </nav>
+  <div class="nav-drawer" id="mobile-nav-drawer" data-nav-drawer hidden>
+    <div class="nav-drawer-inner container">
+      {links.map((link) => (
+        <a class:list={[{ active: active === link.id }]} href={link.href}>
+          <span class="zh-only">{link.zh}</span>
+          <span class="en-only">{link.en}</span>
+        </a>
+      ))}
+    </div>
+  </div>
 </header>

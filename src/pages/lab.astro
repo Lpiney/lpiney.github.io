@@ -24,8 +24,8 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       <span class="en-only">Projects, experiments, and ideas still taking shape.</span>
     </p>
     <div class="lab-grid">
-      {projects.map((project, index) => (
-        <article class="lab-card" style={`--delay: ${index * 90}ms`}>
+      {projects.map((project) => (
+        <article class="lab-card">
           <div class="lab-card-top">
             <span>{project.data.category}</span>
             <b>{project.data.status}</b>

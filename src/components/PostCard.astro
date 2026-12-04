@@ -2,8 +2,17 @@
 import type { CollectionEntry } from 'astro:content';
 import { tagSlug, getTagCounts, hasTagPage } from '../utils/tags';
 import { readingTime } from '../utils/reading-time';
+import { postTransitionName } from '../utils/transition';
 
-const { post, index = 0 } = Astro.props as { post: CollectionEntry<'posts'>; index?: number };
+const {
+  post,
+  index = 0,
+  enableTransition = true,
+} = Astro.props as {
+  post: CollectionEntry<'posts'>;
+  index?: number;
+  enableTransition?: boolean;
+};
 const date = post.data.date.toLocaleDateString('zh-CN', {
   year: 'numeric',
   month: 'short',
@@ -15,7 +24,7 @@ const { zhMinutes, enMinutes } = readingTime(post.body ?? '');
 const tagCounts = await getTagCounts();
 ---
 
-<article class="post-card" style={`--delay: ${index * 70}ms`}>
+<article class="post-card">
   <div class="post-number">{String(index + 1).padStart(2, '0')}</div>
   <div class="post-card-main">
     <div class="eyebrow">
@@ -27,7 +36,12 @@ const tagCounts = await getTagCounts();
       <span class="en-only">{enMinutes} MIN</span>
     </div>
     <h2>
-      <a href={`${base}posts/${post.id}/`}>{post.data.title}</a>
+      <a
+        href={`${base}posts/${post.id}/`}
+        style={enableTransition ? `view-transition-name: ${postTransitionName(post.id)}` : undefined}
+      >
+        {post.data.title}
+      </a>
     </h2>
     {post.data.subtitle && <p>{post.data.subtitle}</p>}
     <div class="post-card-footer">

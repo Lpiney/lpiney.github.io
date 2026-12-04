@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import fontUrl from '../assets/fonts/misans-ui-subset.woff2?url';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title?: string;
@@ -8,6 +9,7 @@ interface Props {
   image?: string;
   article?: { publishedTime: string; author: string };
   jsonLd?: Record<string, unknown>;
+  footer?: { zh: string; en: string };
 }
 
 const {
@@ -16,21 +18,28 @@ const {
   image = '/og/default.png',
   article,
   jsonLd,
+  footer,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
 const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-lang="zh">
+<html lang="zh-CN" data-lang="zh" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0d10" />
     <script is:inline>
+      document.documentElement.classList.add('js');
       try {
         const language = localStorage.getItem('bruce-language') === 'en' ? 'en' : 'zh';
         document.documentElement.dataset.lang = language;
         document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+        const theme = localStorage.getItem('bruce-theme') === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f6f5f2' : '#0c0d10');
       } catch {}
     </script>
     <meta name="description" content={description} />
@@ -46,7 +55,6 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
     {article && <meta property="article:published_time" content={article.publishedTime} />}
-    <meta name="theme-color" content="#0a0a0f" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✦%3C/text%3E%3C/svg%3E"
@@ -64,26 +72,94 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
       <span class="zh-only">跳到主要内容</span>
       <span class="en-only">Skip to content</span>
     </a>
-    <div class="scroll-progress" aria-hidden="true">
-      <span data-scroll-progress></span>
-    </div>
+    {article && (
+      <div class="scroll-progress" aria-hidden="true">
+        <span data-scroll-progress />
+      </div>
+    )}
     <slot />
+    <Footer {...footer} />
     <button class="to-top" type="button" data-to-top aria-label="返回顶部">
       ↑
     </button>
     <script is:inline>
-      const key = 'bruce-language';
-      const setLanguage = (language) => {
-        document.documentElement.dataset.lang = language;
-        document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
-        localStorage.setItem(key, language);
-        const toTopLabel = language === 'zh' ? '返回顶部' : 'Back to top';
-        document.querySelectorAll('[data-to-top]').forEach((button) => button.setAttribute('aria-label', toTopLabel));
+      const langKey = 'bruce-language';
+      const themeKey = 'bruce-theme';
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const syncGiscusTheme = (theme) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe?.contentWindow) return;
+        iframe.contentWindow.postMessage(
+          { giscus: { setConfig: { theme: theme === 'light' ? 'light' : 'transparent_dark' } } },
+          'https://giscus.app',
+        );
       };
-      setLanguage(localStorage.getItem(key) || 'zh');
+      const setTheme = (theme, suppressTransition = false) => {
+        const nextTheme = theme === 'light' ? 'light' : 'dark';
+        if (suppressTransition) {
+          document.documentElement.classList.add('theme-transitioning');
+        }
+        document.documentElement.dataset.theme = nextTheme;
+        try {
+          localStorage.setItem(themeKey, nextTheme);
+        } catch {}
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute('content', nextTheme === 'light' ? '#f6f5f2' : '#0c0d10');
+        document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+          button.setAttribute('aria-pressed', String(nextTheme === 'light'));
+        });
+        syncGiscusTheme(nextTheme);
+        if (suppressTransition) {
+          void document.documentElement.offsetWidth;
+          requestAnimationFrame(() => document.documentElement.classList.remove('theme-transitioning'));
+        }
+      };
+      const setLanguage = (language) => {
+        const nextLanguage = language === 'en' ? 'en' : 'zh';
+        document.documentElement.dataset.lang = nextLanguage;
+        document.documentElement.lang = nextLanguage === 'zh' ? 'zh-CN' : 'en';
+        try {
+          localStorage.setItem(langKey, nextLanguage);
+        } catch {}
+        const toTopLabel = nextLanguage === 'zh' ? '返回顶部' : 'Back to top';
+        document.querySelectorAll('[data-to-top]').forEach((button) => button.setAttribute('aria-label', toTopLabel));
+        const themeToggleLabel = nextLanguage === 'zh' ? '切换深浅主题' : 'Toggle color theme';
+        document
+          .querySelectorAll('[data-theme-toggle]')
+          .forEach((button) => button.setAttribute('aria-label', themeToggleLabel));
+        const menuToggleLabel = nextLanguage === 'zh' ? '展开导航菜单' : 'Toggle navigation menu';
+        document
+          .querySelectorAll('[data-nav-toggle]')
+          .forEach((button) => button.setAttribute('aria-label', menuToggleLabel));
+      };
+      let storedLang = 'zh';
+      let storedTheme = 'dark';
+      try {
+        storedLang = localStorage.getItem(langKey) === 'en' ? 'en' : 'zh';
+        storedTheme = localStorage.getItem(themeKey) === 'light' ? 'light' : 'dark';
+      } catch {}
+      setTheme(storedTheme, false);
+      setLanguage(storedLang);
+      document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+        button.addEventListener('click', () => {
+          setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true);
+        });
+      });
       document.querySelectorAll('[data-language-toggle]').forEach((button) => {
         button.addEventListener('click', () => {
           setLanguage(document.documentElement.dataset.lang === 'zh' ? 'en' : 'zh');
+          if (!reduceMotion.matches) {
+            document.querySelector('main')?.animate(
+              [
+                { opacity: 0.35, transform: 'translateY(4px)' },
+                { opacity: 1, transform: 'none' },
+              ],
+              {
+                duration: 200,
+                easing: 'cubic-bezier(.16, 1, .3, 1)',
+              },
+            );
+          }
         });
       });
       const progress = document.querySelector('[data-scroll-progress]');
@@ -91,12 +167,119 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
       const updateScrollUI = () => {
         const max = document.documentElement.scrollHeight - window.innerHeight;
         const ratio = max > 0 ? window.scrollY / max : 0;
-        progress.style.transform = `scaleX(${ratio})`;
-        toTop.classList.toggle('is-visible', window.scrollY > 520);
+        document.documentElement.classList.toggle('is-scrolled', window.scrollY > 8);
+        if (progress) progress.style.transform = `scaleX(${ratio})`;
+        if (toTop) toTop.classList.toggle('is-visible', window.scrollY > 520);
       };
       window.addEventListener('scroll', updateScrollUI, { passive: true });
-      toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      toTop?.addEventListener('click', () =>
+        window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' }),
+      );
       updateScrollUI();
+
+      // 移动端轻量导航抽屉：单行顶栏溢出防护与 ESC/外点关闭。
+      const navShell = document.querySelector('[data-nav-shell]');
+      const navToggle = document.querySelector('[data-nav-toggle]');
+      const navDrawer = document.querySelector('[data-nav-drawer]');
+      const setDrawerOpen = (open) => {
+        if (!navToggle || !navDrawer) return;
+        navToggle.setAttribute('aria-expanded', String(open));
+        navDrawer.hidden = !open;
+        navShell?.classList.toggle('is-menu-open', open);
+      };
+      navToggle?.addEventListener('click', () => {
+        const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
+        setDrawerOpen(!isOpen);
+      });
+      navDrawer?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setDrawerOpen(false)));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setDrawerOpen(false);
+      });
+      document.addEventListener('click', (event) => {
+        if (navShell && !navShell.contains(event.target)) setDrawerOpen(false);
+      });
+      window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+        if (event.matches) setDrawerOpen(false);
+      });
+
+      // 代码块 32px 固定顶栏 + Copy 按钮（与 <pre> 横向滚动彻底分离）+ 表格横滑容器。
+      document.querySelectorAll('.prose pre').forEach((pre) => {
+        if (pre.closest('.code-block')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block';
+        const header = document.createElement('div');
+        header.className = 'code-block-header';
+        const lang = document.createElement('span');
+        lang.className = 'code-block-lang';
+        lang.textContent = (pre.getAttribute('data-language') || 'text').toLowerCase();
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'code-copy-btn';
+        copyBtn.textContent = 'Copy';
+        let resetTimer;
+        copyBtn.addEventListener('click', async () => {
+          const codeText = (pre.querySelector('code')?.textContent ?? pre.textContent ?? '').replace(/\n$/, '');
+          let copied = false;
+          try {
+            if (navigator.clipboard?.writeText) {
+              await navigator.clipboard.writeText(codeText);
+              copied = true;
+            }
+          } catch {}
+          if (!copied) {
+            const area = document.createElement('textarea');
+            area.value = codeText;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            try {
+              document.execCommand('copy');
+            } catch {}
+            area.remove();
+          }
+          clearTimeout(resetTimer);
+          copyBtn.textContent = 'Copied ✓';
+          copyBtn.classList.add('is-copied');
+          resetTimer = setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+            copyBtn.classList.remove('is-copied');
+          }, 1500);
+        });
+        header.append(lang, copyBtn);
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.append(header, pre);
+      });
+
+      document.querySelectorAll('.prose table').forEach((table) => {
+        if (table.closest('.table-wrap')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'table-wrap';
+        table.parentNode?.insertBefore(wrap, table);
+        wrap.append(table);
+      });
+
+      // 滚动入场：元素进入视口时才显现；同一批次内错落，延迟最多 4 步。
+      const revealTargets = document.querySelectorAll(
+        '.post-card, .lab-card, .topic-orbit, .column-notes article, .metric-grid > div, .bar-list, .year-list, .related-notes, .article-pagination, .home-start',
+      );
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries
+              .filter((entry) => entry.isIntersecting)
+              .forEach((entry, index) => {
+                entry.target.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 70}ms`);
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              });
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        revealTargets.forEach((target) => observer.observe(target));
+      } else {
+        revealTargets.forEach((target) => target.classList.add('is-visible'));
+      }
     </script>
   </body>
 </html>

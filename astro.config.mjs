@@ -13,4 +13,13 @@ export default defineConfig({
   base,
   output: 'static',
   integrations: [mdx(), sitemap()],
+  markdown: {
+    shikiConfig: {
+      themes: {
+        light: 'github-light-default',
+        dark: 'github-dark-default',
+      },
+      defaultColor: false,
+    },
+  },
 });
