@@ -9,28 +9,38 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 
 <BaseLayout title="Lab · Bruce Log" description="Projects, experiments, and ongoing field work from Bruce Log.">
   <Nav active="lab" />
-  <main class="container page-main" id="main-content">
-    <p class="eyebrow">04 / LAB</p>
-    <h1 class="page-title">
-      <span class="zh-only">
-        正在运行的<strong>实验</strong>
-      </span>
-      <span class="en-only">
-        Work in <strong>progress</strong>
-      </span>
-    </h1>
-    <p class="page-lede">
-      <span class="zh-only">项目、实验与正在成形的想法。</span>
-      <span class="en-only">Projects, experiments, and ideas still taking shape.</span>
-    </p>
-    <div class="lab-grid" data-bento-grid>
+  <main class="container page" id="main-content">
+    <header class="page-head">
+      <p class="eyebrow fade-in">04 / LAB</p>
+      <h1 class="page-title">
+        <span class="zh-only">
+          <span class="rise">
+            <span>
+              正在运行的<strong>实验</strong>
+            </span>
+          </span>
+        </span>
+        <span class="en-only">
+          <span class="rise">
+            <span>
+              Work in <strong>progress</strong>
+            </span>
+          </span>
+        </span>
+      </h1>
+      <p class="page-lede fade-in" style="--d: 250ms">
+        <span class="zh-only">项目、实验与正在成形的想法。</span>
+        <span class="en-only">Projects, experiments, and ideas still taking shape.</span>
+      </p>
+    </header>
+    <div class="lab-grid">
       {projects.map((project) => (
-        <article class="bento-card lab-card" data-tilt>
-          <div class="lab-card-top">
+        <article class="lab-item" data-reveal>
+          <div class="lab-item-top">
             <span>{project.data.category}</span>
-            <span class="lab-status">
-              <i class="status-dot" data-status={project.data.status.toLowerCase()} aria-hidden="true" />
-              <b>{project.data.status}</b>
+            <span class="status" data-status={project.data.status.toLowerCase()}>
+              <i aria-hidden="true" />
+              {project.data.status}
             </span>
           </div>
           <h2>{project.data.title}</h2>
@@ -39,17 +49,41 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
           <footer>
             <time datetime={project.data.started.toISOString()}>{project.data.started.getFullYear()}</time>
             {project.data.link && (
-              <a href={project.data.link} target="_blank" rel="noopener">
-                SOURCE ↗
+              <a class="link" href={project.data.link} target="_blank" rel="noopener">
+                SOURCE <span class="arrow">↗</span>
               </a>
             )}
           </footer>
         </article>
       ))}
     </div>
-    <a class="stats-link" href={`${base}stats/`}>
-      <span class="zh-only">查看写作信号统计</span>
-      <span class="en-only">View writing signals</span> ↗
-    </a>
+    <p class="lab-stats">
+      <a class="link" href={`${base}stats/`}>
+        <span class="zh-only">查看写作信号统计</span>
+        <span class="en-only">View writing signals</span>
+        <span class="arrow" aria-hidden="true">
+          ↗
+        </span>
+      </a>
+    </p>
   </main>
 </BaseLayout>
+
+<style>
+  .lab-grid p.zh-only,
+  .lab-grid p.en-only {
+    display: none;
+  }
+
+  :global(html[data-lang='zh']) .lab-grid p.zh-only,
+  :global(html[data-lang='en']) .lab-grid p.en-only {
+    display: block;
+  }
+
+  .lab-stats {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+  }
+</style>

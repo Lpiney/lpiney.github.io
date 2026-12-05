@@ -24,52 +24,68 @@ const maxTagCount = Math.max(...tagCounts.map(([, count]) => count), 1);
 ---
 
 <BaseLayout title="Signals · Bruce Log" description="Writing and topic statistics for Bruce Log.">
-  <Nav active="lab" />
-  <main class="container page-main stats-page" id="main-content">
-    <p class="eyebrow">05 / SIGNALS</p>
-    <h1 class="page-title">
-      <span class="zh-only">
-        写作<strong>信号</strong>
-      </span>
-      <span class="en-only">
-        Writing <strong>signals</strong>
-      </span>
-    </h1>
-    <p class="page-lede">
-      <span class="zh-only">这个站点至今留下的记录。</span>
-      <span class="en-only">What this site has recorded so far.</span>
-    </p>
-    <section class="metric-grid" aria-label="Writing metrics" data-bento-grid>
-      <div class="bento-card">
-        <b>{String(posts.length).padStart(2, '0')}</b>
-        <span class="zh-only">已发布文章</span>
-        <span class="en-only">published notes</span>
+  <Nav />
+  <main class="container page" id="main-content">
+    <header class="page-head">
+      <p class="eyebrow fade-in">05 / SIGNALS</p>
+      <h1 class="page-title">
+        <span class="zh-only">
+          <span class="rise">
+            <span>
+              写作<strong>信号</strong>
+            </span>
+          </span>
+        </span>
+        <span class="en-only">
+          <span class="rise">
+            <span>
+              Writing <strong>signals</strong>
+            </span>
+          </span>
+        </span>
+      </h1>
+      <p class="page-lede fade-in" style="--d: 250ms">
+        <span class="zh-only">这个站点至今留下的记录。</span>
+        <span class="en-only">What this site has recorded so far.</span>
+      </p>
+    </header>
+
+    <section class="metrics" aria-label="Writing metrics" data-reveal>
+      <div class="metric">
+        <b class="numeral">{String(posts.length).padStart(2, '0')}</b>
+        <p>
+          <span class="zh-only">已发布文章</span>
+          <span class="en-only">published notes</span>
+        </p>
       </div>
-      <div class="bento-card">
-        <b>{String(tagCounts.length).padStart(2, '0')}</b>
-        <span class="zh-only">探索主题</span>
-        <span class="en-only">topics explored</span>
+      <div class="metric">
+        <b class="numeral">{String(tagCounts.length).padStart(2, '0')}</b>
+        <p>
+          <span class="zh-only">探索主题</span>
+          <span class="en-only">topics explored</span>
+        </p>
       </div>
-      <div class="bento-card">
-        <b>{(hanTotal / 1000).toFixed(1)}k</b>
-        <span class="zh-only">累计汉字数*</span>
-        <span class="en-only">Han characters*</span>
+      <div class="metric">
+        <b class="numeral">{(hanTotal / 1000).toFixed(1)}k</b>
+        <p>
+          <span class="zh-only">累计汉字数*</span>
+          <span class="en-only">Han characters*</span>
+        </p>
       </div>
     </section>
-    <div class="stats-grid">
+
+    <div class="stats-grid" data-reveal>
       <section>
-        <div class="section-title">
-          <p class="eyebrow">
-            <span class="zh-only">主题分布</span>
-            <span class="en-only">Topic distribution</span>
-          </p>
-        </div>
-        <div class="bar-list">
+        <h2 class="eyebrow">
+          <span class="zh-only">主题分布</span>
+          <span class="en-only">Topic distribution</span>
+        </h2>
+        <div class="bars">
           {tagCounts.map(([tag, count]) => (
             <div>
               <span>{tag}</span>
               <i>
-                <b style={`width: ${(count / maxTagCount) * 100}%`}></b>
+                <b style={`width: ${(count / maxTagCount) * 100}%`} />
               </i>
               <em>{count}</em>
             </div>
@@ -77,22 +93,21 @@ const maxTagCount = Math.max(...tagCounts.map(([, count]) => count), 1);
         </div>
       </section>
       <section>
-        <div class="section-title">
-          <p class="eyebrow">
-            <span class="zh-only">年度记录</span>
-            <span class="en-only">Yearly notes</span>
-          </p>
-        </div>
-        <div class="year-list">
+        <h2 class="eyebrow">
+          <span class="zh-only">年度记录</span>
+          <span class="en-only">Yearly notes</span>
+        </h2>
+        <div class="years">
           {yearCounts.map(([year, count]) => (
             <div>
-              <b>{year}</b>
+              <b class="numeral">{year}</b>
               <span>{String(count).padStart(2, '0')} NOTES</span>
             </div>
           ))}
         </div>
       </section>
     </div>
+
     <p class="stats-note">
       <span class="zh-only">* 统计正文中的汉字数量（不含标点与英文）。</span>
       <span class="en-only">* Counts Han characters in post bodies (excluding punctuation and English).</span>

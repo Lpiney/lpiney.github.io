@@ -25,39 +25,69 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 
 <BaseLayout title={`${tag} · Bruce Log`} description={`Notes tagged ${tag}.`}>
   <Nav active="archive" />
-  <main class="container page-main" id="main-content">
-    <a class="back-link" href={`${base}archive/`}>
-      <span>←</span> <span class="zh-only">返回归档</span>
-      <span class="en-only">Archive</span>
-    </a>
-    <p class="eyebrow">03 / TOPIC</p>
-    <h1 class="page-title">
-      <span class="zh-only">
-        主题：<strong>{tag}</strong>
-      </span>
-      <span class="en-only">
-        Topic: <strong>{tag}</strong>
-      </span>
-    </h1>
-    <p class="page-lede">
-      <span class="zh-only">{taggedPosts.length} 篇关于这个主题的记录。</span>
-      <span class="en-only">{taggedPosts.length} notes filed under this topic.</span>
-    </p>
-    <div class="topic-tags" aria-label="Topics">
+  <main class="container page" id="main-content">
+    <header class="page-head">
+      <a class="back-link topic-back" href={`${base}archive/`}>
+        <span aria-hidden="true">←</span>
+        <span class="zh-only">返回归档</span>
+        <span class="en-only">Archive</span>
+      </a>
+      <p class="eyebrow fade-in">03 / TOPIC</p>
+      <h1 class="page-title">
+        <span class="zh-only">
+          <span class="rise">
+            <span>
+              主题：<strong>{tag}</strong>
+            </span>
+          </span>
+        </span>
+        <span class="en-only">
+          <span class="rise">
+            <span>
+              Topic: <strong>{tag}</strong>
+            </span>
+          </span>
+        </span>
+      </h1>
+      <p class="page-lede fade-in" style="--d: 250ms">
+        <span class="zh-only">{taggedPosts.length} 篇关于这个主题的记录。</span>
+        <span class="en-only">{taggedPosts.length} notes filed under this topic.</span>
+      </p>
+    </header>
+
+    <nav class="tag-list topic-tags" aria-label="Topics">
       {tags.map((item) =>
         hasTagPage(tagCounts, item) ? (
-          <a class:list={[{ active: item === tag }]} href={`${base}tags/${tagSlug(item)}/`}>
+          <a class:list={[{ 'is-active': item === tag }]} href={`${base}tags/${tagSlug(item)}/`}>
             {item}
           </a>
         ) : (
           <span>{item}</span>
         ),
       )}
-    </div>
-    <div class="post-list archive-list">
-      {taggedPosts.map((post, index) => (
-        <PostCard {post} {index} />
+    </nav>
+
+    <div class="post-rows">
+      {taggedPosts.map((post) => (
+        <PostCard {post} headingLevel="h2" />
       ))}
     </div>
   </main>
 </BaseLayout>
+
+<style>
+  .topic-back {
+    margin-bottom: 32px;
+  }
+
+  .topic-tags {
+    margin-bottom: 40px;
+    font-size: 14px;
+    gap: 8px 18px;
+  }
+
+  .topic-tags a.is-active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+</style>

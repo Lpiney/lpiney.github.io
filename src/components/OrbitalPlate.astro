@@ -1,0 +1,317 @@
+---
+/*
+ * Code-painted editorial monograph figure (FIG. 01) for the lead SpaceX essay.
+ * Uses semantic theme tokens (currentColor, --accent, --bg-raised) so it renders
+ * like a charcoal-and-cinnabar architectural print on light cotton paper, and like
+ * a luminous chalk-and-coral observatory telemetry plate on dark obsidian.
+ */
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+const gridX = [80, 160, 240, 320, 400, 480, 560];
+const gridY = [56, 112, 168, 224];
+---
+
+<a class="orbital-plate" href={href} data-reveal aria-hidden="true" tabindex="-1">
+  <div class="plate-head">
+    <span class="plate-fig">FIG. 01 // ORBITAL RECOVERY &amp; REFLIGHT PROFILE</span>
+    <span class="plate-spec">LEO · 7.8 KM/S · CLOSED LOOP</span>
+  </div>
+
+  <svg class="plate-canvas" viewBox="0 0 640 272" fill="none">
+    <!-- Millimeter cartographic grid -->
+    <g class="plate-grid">
+      {gridX.map((x) => (
+        <line x1={x} y1="16" x2={x} y2="252" />
+      ))}
+      {gridY.map((y) => (
+        <line x1="20" y1={y} x2="620" y2={y} />
+      ))}
+    </g>
+
+    <!-- Corner registration marks -->
+    <path class="plate-crop" d="M20 28V16H32 M608 16H620V28 M20 240V252H32 M608 252H620V240" />
+
+    <!-- Curved planetary limb & upper atmosphere -->
+    <path class="plate-limb-glow" d="M 16 248 Q 320 198 624 248" />
+    <path class="plate-limb" d="M 16 248 Q 320 198 624 248" />
+
+    <!-- Launch site pad (left) -->
+    <g transform="translate(64, 239)">
+      <circle cx="0" cy="0" r="10" class="plate-ring-faint" />
+      <circle cx="0" cy="0" r="3" class="plate-ink-fill" />
+      <text x="-18" y="18" class="plate-mono">
+        PAD 39A
+      </text>
+    </g>
+
+    <!-- Primary ascent + stage 2 orbital insertion trajectory -->
+    <path id="leo-arc" class="plate-orbit-arc" d="M 64 239 C 108 136, 184 86, 256 76 C 352 62, 474 44, 598 46" />
+    <!-- Animated telemetry pulse gliding into orbit -->
+    <path class="plate-orbit-pulse" d="M 64 239 C 108 136, 184 86, 256 76 C 352 62, 474 44, 598 46" />
+
+    <!-- Stage 1 boostback, entry burn & vertical recovery arc -->
+    <path class="plate-return-arc" d="M 222 83 C 276 58, 336 96, 368 152 C 386 184, 396 206, 400 225" />
+
+    <!-- MECO / Stage separation node -->
+    <g transform="translate(222, 83)">
+      <circle cx="0" cy="0" r="11" class="plate-accent-ring" />
+      <circle cx="0" cy="0" r="3.2" class="plate-accent-fill" />
+      <line x1="0" y1="-15" x2="0" y2="-26" class="plate-tick" />
+      <text x="-28" y="-31" class="plate-mono-accent">
+        MECO · SEP
+      </text>
+    </g>
+
+    <!-- Entry burn node -->
+    <g transform="translate(364, 146)">
+      <circle cx="0" cy="0" r="6" class="plate-accent-ring" />
+      <circle cx="0" cy="0" r="2.2" class="plate-accent-fill" />
+      <text x="12" y="3" class="plate-mono">
+        ENTRY BURN
+      </text>
+    </g>
+
+    <!-- Offshore droneship recovery target -->
+    <g transform="translate(400, 225)">
+      <ellipse cx="0" cy="0" rx="22" ry="6" class="plate-accent-ring" />
+      <ellipse cx="0" cy="0" rx="10" ry="2.8" class="plate-ring-faint" />
+      <circle cx="0" cy="0" r="2.6" class="plate-accent-fill" />
+      <text x="-26" y="20" class="plate-mono-accent">
+        ASDS · LANDING
+      </text>
+    </g>
+
+    <!-- Reflight turnaround return loop back to pad -->
+    <path class="plate-reflight-loop" d="M 382 228 Q 232 254 80 241" />
+    <text x="192" y="252" class="plate-mono">
+      INSPECT · REFLIGHT FLYWHEEL ↺
+    </text>
+
+    <!-- Stage 2 LEO insertion beacon (top right) -->
+    <g transform="translate(580, 46)">
+      <circle cx="0" cy="0" r="15" class="plate-ring-faint" />
+      <g class="plate-dial-spin">
+        <circle cx="0" cy="0" r="9" class="plate-dashed-ring" />
+        <circle cx="9" cy="0" r="2" class="plate-accent-fill" />
+      </g>
+      <circle cx="0" cy="0" r="2.8" class="plate-ink-fill" />
+      <text x="-68" y="28" class="plate-mono">
+        STAGE II · ORBITAL
+      </text>
+    </g>
+
+    <!-- Upper-left mini astrometric rose -->
+    <g transform="translate(74, 58)">
+      <circle cx="0" cy="0" r="20" class="plate-ring-faint" />
+      <circle cx="0" cy="0" r="12" class="plate-dashed-ring" />
+      <path d="M-25 0H25M0 -25V25" class="plate-tick" />
+      <circle cx="0" cy="0" r="2" class="plate-accent-fill" />
+    </g>
+  </svg>
+
+  <div class="plate-foot">
+    <span>
+      <span class="zh-only">图版 01 — 一级助推回收、海上着陆与快速复飞运营闭环</span>
+      <span class="en-only">Plate 01 — Booster recovery, droneship landing, and rapid reflight loop</span>
+    </span>
+    <span class="plate-cta">
+      <span class="zh-only">阅读全文</span>
+      <span class="en-only">Read essay</span>
+      <b>↗</b>
+    </span>
+  </div>
+</a>
+
+<style>
+  .orbital-plate {
+    display: block;
+    margin-top: 22px;
+    padding: 18px 22px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background-color: var(--bg-raised);
+    background-image: radial-gradient(75% 85% at 68% 35%, var(--accent-soft), transparent 72%);
+    box-shadow: var(--shadow);
+    transition:
+      border-color var(--dur-2) ease,
+      transform var(--dur-2) var(--ease-out);
+  }
+
+  .orbital-plate:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+
+  .plate-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+  }
+
+  .plate-fig {
+    color: var(--accent);
+  }
+
+  .plate-canvas {
+    width: 100%;
+    height: auto;
+    margin-block: 8px;
+    color: var(--ink);
+  }
+
+  .plate-grid line {
+    stroke: var(--atlas-ink);
+    stroke-width: 0.8;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .plate-crop {
+    stroke: var(--ink-3);
+    stroke-width: 1;
+    opacity: 0.55;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .plate-limb {
+    stroke: currentColor;
+    stroke-width: 1.15;
+    opacity: 0.42;
+  }
+
+  .plate-limb-glow {
+    stroke: var(--accent);
+    stroke-width: 8;
+    opacity: 0.08;
+  }
+
+  .plate-orbit-arc {
+    stroke: currentColor;
+    stroke-width: 1.4;
+    opacity: 0.68;
+  }
+
+  .plate-orbit-pulse {
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 56 560;
+    animation: trajectory-pulse 6.4s linear infinite;
+  }
+
+  @keyframes trajectory-pulse {
+    from {
+      stroke-dashoffset: 616;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .plate-return-arc {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+  }
+
+  .plate-reflight-loop {
+    stroke: currentColor;
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+    opacity: 0.38;
+  }
+
+  .plate-ring-faint {
+    stroke: currentColor;
+    stroke-width: 0.9;
+    opacity: 0.3;
+  }
+
+  .plate-dashed-ring {
+    stroke: currentColor;
+    stroke-width: 0.9;
+    stroke-dasharray: 2 3;
+    opacity: 0.48;
+  }
+
+  .plate-accent-ring {
+    stroke: var(--accent);
+    stroke-width: 1;
+    opacity: 0.72;
+  }
+
+  .plate-tick {
+    stroke: currentColor;
+    stroke-width: 0.8;
+    opacity: 0.35;
+  }
+
+  .plate-ink-fill {
+    fill: currentColor;
+  }
+
+  .plate-accent-fill {
+    fill: var(--accent);
+  }
+
+  .plate-dial-spin {
+    transform-box: view-box;
+    transform-origin: 0px 0px;
+    animation: orbit-revolve 24s linear infinite;
+  }
+
+  .plate-mono,
+  .plate-mono-accent {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    fill: var(--ink-3);
+  }
+
+  .plate-mono-accent {
+    fill: var(--accent);
+  }
+
+  .plate-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+
+  .plate-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ink-2);
+    font-weight: 500;
+    transition: color var(--dur-1) ease;
+  }
+
+  .plate-cta b {
+    font-weight: 400;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  .orbital-plate:hover .plate-cta {
+    color: var(--accent);
+  }
+
+  .orbital-plate:hover .plate-cta b {
+    transform: translate(2px, -2px);
+  }
+</style>

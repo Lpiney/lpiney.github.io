@@ -1,35 +1,144 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
+import SkyHero from '../components/SkyHero.astro';
+
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 ---
 
-<BaseLayout title="404 · Bruce Log" description="This signal could not be found.">
+<BaseLayout title="404 · Bruce Log" description="This signal could not be found." hero>
   <Nav />
-  <main class="container page-main not-found-page" id="main-content">
-    <p class="eyebrow">SIGNAL LOST / 404</p>
-    <div class="not-found-orbit" aria-hidden="true">
-      <span>✦</span>
-      <i></i>
-      <b></b>
-    </div>
-    <h1 class="page-title">
-      <span class="zh-only">
-        这里没有<strong>信号</strong>
-      </span>
-      <span class="en-only">
-        This signal is <strong>lost</strong>
-      </span>
-    </h1>
-    <p class="page-lede">
-      <span class="zh-only">它可能已经迁移到另一条轨道，或者从未被记录。回到首页，重新开始探索。</span>
-      <span class="en-only">
-        It may have moved to another orbit—or never been recorded. Return home and begin again.
-      </span>
-    </p>
-    <a class="not-found-link" href={base}>
-      <span class="zh-only">返回任务控制中心</span>
-      <span class="en-only">Return to mission control</span> ↗
-    </a>
+  <main id="main-content">
+    <SkyHero credit={false}>
+      <p class="eyebrow lost-eyebrow fade-in" style="--d: 200ms">
+        SIGNAL LOST / 404
+      </p>
+      <h1 class="lost-title">
+        <span class="zh-only">
+          <span class="rise">
+            <span style="--d: 300ms">
+              这里没有<strong>信号</strong>
+            </span>
+          </span>
+        </span>
+        <span class="en-only">
+          <span class="rise">
+            <span style="--d: 300ms">
+              This signal is <strong>lost</strong>
+            </span>
+          </span>
+        </span>
+      </h1>
+      <p class="lost-lede fade-in" style="--d: 600ms">
+        <span class="zh-only">它可能已经迁移到另一条轨道，或者从未被记录。回到首页，重新开始探索。</span>
+        <span class="en-only">
+          It may have moved to another orbit—or never been recorded. Return home and begin again.
+        </span>
+      </p>
+      <div class="lost-actions fade-in" style="--d: 750ms">
+        <a class="lost-cta" href={base}>
+          <span class="zh-only">返回任务控制中心</span>
+          <span class="en-only">Return to mission control</span>
+          <b aria-hidden="true">↗</b>
+        </a>
+        <a class="link lost-link" href={`${base}archive/`}>
+          <span class="zh-only">浏览归档</span>
+          <span class="en-only">Browse archive</span>
+          <span class="arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </div>
+    </SkyHero>
   </main>
 </BaseLayout>
+
+<style>
+  .lost-eyebrow {
+    color: var(--sky-ink-3);
+    margin-bottom: 24px;
+  }
+
+  .lost-title {
+    font-family: var(--font-editorial);
+    font-size: clamp(44px, 8vw, 96px);
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: 0.02em;
+    color: var(--sky-ink);
+  }
+
+  .lost-title strong {
+    font-weight: inherit;
+    color: #ff9a7e;
+  }
+
+  :global(html[data-lang='en']) .lost-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  :global(html[data-lang='en']) .lost-title strong {
+    font-style: italic;
+  }
+
+  .lost-lede {
+    margin-top: 24px;
+    max-width: 30em;
+    font-size: clamp(16px, 1.6vw, 19px);
+    line-height: 1.75;
+    color: var(--sky-ink-2);
+  }
+
+  .lost-actions {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 26px;
+  }
+
+  .lost-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(243, 240, 234, 0.34);
+    background: rgba(243, 240, 234, 0.12);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--sky-ink);
+    font-size: 15px;
+    font-weight: 500;
+    transition:
+      transform var(--dur-2) var(--ease-out),
+      background-color var(--dur-2) ease,
+      border-color var(--dur-2) ease,
+      color var(--dur-2) ease;
+  }
+
+  .lost-cta b {
+    font-weight: 400;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  .lost-cta:hover {
+    transform: translateY(-1px);
+    background: #f3f0ea;
+    border-color: #f3f0ea;
+    color: #14130f;
+  }
+
+  .lost-cta:hover b {
+    transform: translate(2px, -2px);
+  }
+
+  .lost-link {
+    color: var(--sky-ink);
+    font-size: 15px;
+  }
+</style>

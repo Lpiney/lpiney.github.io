@@ -1,0 +1,216 @@
+---
+/*
+ * Code-painted full-page celestial cartography & meridian watermark.
+ * Bridges the photographic night sky above the fold with archival star-atlas paper below.
+ */
+const hourAngles = Array.from({ length: 12 }, (_, i) => i * 30);
+const fineTicks = Array.from({ length: 36 }, (_, i) => i * 10);
+const spineTicks = Array.from({ length: 28 }, (_, i) => i * 64 + 48);
+---
+
+<div class="celestial-backdrop" aria-hidden="true">
+  <!-- Soft ambient gallery washes for tonal depth on light & dark paper -->
+  <div class="atlas-wash atlas-wash-top"></div>
+  <div class="atlas-wash atlas-wash-bottom"></div>
+
+  <!-- Continuous meridian spine & vernier scale aligned with the 3fr/9fr editorial gutter -->
+  <svg class="atlas-spine" viewBox="0 0 120 1860" preserveAspectRatio="xMidYMin slice">
+    <line x1="60" y1="0" x2="60" y2="1860" class="ink-line" />
+    {spineTicks.map((y, idx) => {
+      const major = idx % 4 === 0;
+      const w = major ? 10 : 4;
+      return (
+        <g>
+          <line x1={60 - w} y1={y} x2={60 + w} y2={y} class={major ? 'accent-line' : 'ink-line'} />
+          {major && <circle cx="60" cy={y} r="2" class="accent-dot" />}
+        </g>
+      );
+    })}
+    <g transform="translate(51, 148) rotate(-90)" class="atlas-label">
+      <text>MERIDIAN 00°</text>
+    </g>
+    <g transform="translate(51, 916) rotate(-90)" class="atlas-label">
+      <text>DEC +23°26′</text>
+    </g>
+    <g transform="translate(51, 1492) rotate(-90)" class="atlas-label">
+      <text>L₂ NADIR</text>
+    </g>
+  </svg>
+
+  <!-- Upper-right rotating celestial planisphere -->
+  <svg class="atlas-planisphere" viewBox="-420 -420 840 840">
+    <circle cx="0" cy="0" r="390" class="ink-line" />
+    <circle cx="0" cy="0" r="364" class="ink-dashed" />
+    <circle cx="0" cy="0" r="276" class="ink-line" />
+    <circle cx="0" cy="0" r="184" class="ink-dashed" />
+    <circle cx="0" cy="0" r="92" class="ink-line" />
+
+    {hourAngles.map((deg) => (
+      <line x1="92" y1="0" x2="390" y2="0" transform={`rotate(${deg})`} class="ink-faint" />
+    ))}
+
+    {fineTicks.map((deg, idx) => (
+      <line
+        x1={idx % 3 === 0 ? '376' : '383'}
+        y1="0"
+        x2="390"
+        y2="0"
+        transform={`rotate(${deg})`}
+        class={idx % 9 === 0 ? 'accent-line' : 'ink-line'}
+      />
+    ))}
+
+    <g transform="rotate(-23.4)">
+      <ellipse cx="36" cy="0" rx="340" ry="148" class="accent-arc" />
+      <circle cx="376" cy="0" r="3.5" class="accent-dot" />
+      <circle cx="-304" cy="0" r="2.5" class="ink-dot" />
+    </g>
+
+    <path d="M-12 0H12M0 -12V12" class="accent-line" />
+  </svg>
+
+  <!-- Lower-left sweeping Keplerian transfer trajectories -->
+  <svg class="atlas-transfer" viewBox="0 0 960 640" fill="none">
+    <ellipse cx="180" cy="460" rx="640" ry="260" transform="rotate(-16 180 460)" class="ink-line" />
+    <ellipse cx="180" cy="460" rx="510" ry="196" transform="rotate(-16 180 460)" class="ink-dashed" />
+    <ellipse cx="210" cy="450" rx="390" ry="132" transform="rotate(-16 210 450)" class="accent-arc" />
+    <g transform="translate(568, 258)">
+      <circle cx="0" cy="0" r="16" class="accent-arc" />
+      <circle cx="0" cy="0" r="3" class="accent-dot" />
+      <path d="M-24 0H-19M19 0H24M0 -24V-19M0 19V24" class="accent-line" />
+    </g>
+    <g transform="translate(362, 344)">
+      <circle cx="0" cy="0" r="2.5" class="ink-dot" />
+      <path d="M-8 0H8M0 -8V8" class="ink-line" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .celestial-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .atlas-wash {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+  }
+
+  .atlas-wash-top {
+    top: -120px;
+    right: -140px;
+    width: 680px;
+    height: 540px;
+    background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+    opacity: 0.7;
+  }
+
+  .atlas-wash-bottom {
+    bottom: 40px;
+    left: -180px;
+    width: 720px;
+    height: 520px;
+    background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+    opacity: 0.55;
+  }
+
+  .atlas-spine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: max(16px, calc(50% - 560px + 208px));
+    width: 120px;
+    height: 100%;
+    opacity: 0.85;
+  }
+
+  .atlas-planisphere {
+    position: absolute;
+    top: 24px;
+    right: -240px;
+    width: clamp(460px, 54vw, 760px);
+    height: clamp(460px, 54vw, 760px);
+    transform: rotate(calc(var(--scroll-p, 0) * 26deg));
+    transition: transform 120ms linear;
+  }
+
+  .atlas-transfer {
+    position: absolute;
+    bottom: -40px;
+    left: -80px;
+    width: clamp(520px, 68vw, 920px);
+    height: auto;
+    transform: translateY(calc(var(--scroll-p, 0) * -28px));
+  }
+
+  .ink-line {
+    fill: none;
+    stroke: var(--atlas-ink);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ink-faint {
+    fill: none;
+    stroke: var(--atlas-ink);
+    stroke-width: 0.75;
+    opacity: 0.55;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ink-dashed {
+    fill: none;
+    stroke: var(--atlas-ink);
+    stroke-width: 1;
+    stroke-dasharray: 3 6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .accent-line {
+    fill: none;
+    stroke: var(--atlas-accent);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .accent-arc {
+    fill: none;
+    stroke: var(--atlas-accent);
+    stroke-width: 1.1;
+    stroke-dasharray: 5 5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .accent-dot {
+    fill: var(--accent);
+    opacity: 0.36;
+  }
+
+  .ink-dot {
+    fill: var(--ink-3);
+    opacity: 0.28;
+  }
+
+  .atlas-label text {
+    fill: var(--ink-3);
+    opacity: 0.38;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+
+  @media (max-width: 960px) {
+    .atlas-spine {
+      display: none;
+    }
+    .atlas-planisphere {
+      right: -280px;
+      opacity: 0.7;
+    }
+  }
+</style>

@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import PostCard from '../components/PostCard.astro';
+import OrbitGlyph from '../components/OrbitGlyph.astro';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -21,120 +22,168 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   footer={{ zh: '从一篇开始，向更远处展开', en: 'Start with one note, then follow the orbit' }}
 >
   <Nav active="start" />
-  <main class="container page-main start-page" id="main-content">
-    <p class="eyebrow">00 / START HERE</p>
-    <h1 class="page-title">
-      <span class="zh-only">
-        从这里，进入我的<strong>宇宙</strong>
-      </span>
-      <span class="en-only">
-        A way into my <strong>archive</strong>
-      </span>
-    </h1>
-    <p class="page-lede">
-      <span class="zh-only">如果这是你第一次来到这里，先从三条持续展开的轨道开始：宇宙、科技，与次元档案。</span>
-      <span class="en-only">
-        If this is your first visit, begin with three ongoing orbits: space, tech, and fiction.
-      </span>
-    </p>
+  <main class="container page" id="main-content">
+    <header class="page-head">
+      <p class="eyebrow fade-in">00 / START HERE</p>
+      <h1 class="page-title">
+        <span class="zh-only">
+          <span class="rise">
+            <span>
+              从这里，进入我的<strong>宇宙</strong>
+            </span>
+          </span>
+        </span>
+        <span class="en-only">
+          <span class="rise">
+            <span>
+              A way into my <strong>archive</strong>
+            </span>
+          </span>
+        </span>
+      </h1>
+      <p class="page-lede fade-in" style="--d: 250ms">
+        <span class="zh-only">如果这是你第一次来到这里，先从三条持续展开的轨道开始：宇宙、科技，与次元档案。</span>
+        <span class="en-only">
+          If this is your first visit, begin with three ongoing orbits: space, tech, and fiction.
+        </span>
+      </p>
+    </header>
 
-    <section class="topic-orbits" aria-label="Long-term columns" data-bento-grid>
-      <a class="bento-card topic-orbit topic-orbit-space" data-tilt href="#space">
-        <span class="topic-orbit-mark">✦</span>
-        <p>ORBIT 01</p>
+    <nav class="orbits start-orbits" aria-label="Long-term columns">
+      <a class="orbit" href="#space" data-reveal>
+        <OrbitGlyph kind="space" />
+        <span class="eyebrow">ORBIT 01</span>
         <h2>
           <span class="zh-only">宇宙档案</span>
           <span class="en-only">Cosmic archive</span>
         </h2>
-        <span class="zh-only">火箭、成长与长期主义。</span>
-        <span class="en-only">Rockets, growth, and long horizons.</span>
-        <b>↓</b>
+        <p>
+          <span class="zh-only">火箭、成长与长期主义。</span>
+          <span class="en-only">Rockets, growth, and long horizons.</span>
+        </p>
+        <span class="orbit-more" aria-hidden="true">
+          <b class="down">↓</b>
+        </span>
       </a>
-      <a class="bento-card topic-orbit topic-orbit-ai" data-tilt href="#ai">
-        <span class="topic-orbit-mark">◎</span>
-        <p>ORBIT 02</p>
+      <a class="orbit" href="#ai" data-reveal>
+        <OrbitGlyph kind="ai" />
+        <span class="eyebrow">ORBIT 02</span>
         <h2>
-          <span class="zh-only">科技</span>
-          <span class="en-only">Tech</span> / <span class="zh-only">思考实验</span>
-          <span class="en-only">Field notes</span>
+          <span class="zh-only">科技 / 思考实验</span>
+          <span class="en-only">Tech / Field notes</span>
         </h2>
-        <span class="zh-only">工具、系统与更好的提问。</span>
-        <span class="en-only">Tools, systems, better questions.</span>
-        <b>↓</b>
+        <p>
+          <span class="zh-only">工具、系统与更好的提问。</span>
+          <span class="en-only">Tools, systems, better questions.</span>
+        </p>
+        <span class="orbit-more" aria-hidden="true">
+          <b class="down">↓</b>
+        </span>
       </a>
-      <a class="bento-card topic-orbit topic-orbit-play" data-tilt href="#play">
-        <span class="topic-orbit-mark">✧</span>
-        <p>ORBIT 03</p>
+      <a class="orbit" href="#play" data-reveal>
+        <OrbitGlyph kind="play" />
+        <span class="eyebrow">ORBIT 03</span>
         <h2>
           <span class="zh-only">次元档案</span>
           <span class="en-only">Fiction archive</span>
         </h2>
-        <span class="zh-only">动画、漫画、小说、游戏与想象力。</span>
-        <span class="en-only">Animation, comics, novels, games, and imagination.</span>
-        <b>↓</b>
+        <p>
+          <span class="zh-only">动画、漫画、小说、游戏与想象力。</span>
+          <span class="en-only">Animation, comics, novels, games, and imagination.</span>
+        </p>
+        <span class="orbit-more" aria-hidden="true">
+          <b class="down">↓</b>
+        </span>
       </a>
-    </section>
+    </nav>
 
-    <section class="start-reading" aria-labelledby="start-reading-title">
-      <div class="section-title">
-        <p class="eyebrow" id="start-reading-title">
+    <section class="section start-reading" aria-labelledby="start-reading-title">
+      <div class="section-label" data-reveal>
+        <span class="numeral">01</span>
+        <h2 id="start-reading-title">
           <span class="zh-only">从这里开始读</span>
           <span class="en-only">Start reading</span>
-        </p>
-        <a href={`${base}archive/`}>
+        </h2>
+        <a class="link" href={`${base}archive/`}>
           <span class="zh-only">所有记录</span>
           <span class="en-only">All notes</span>
-          <b>↗</b>
+          <span class="arrow" aria-hidden="true">
+            ↗
+          </span>
         </a>
       </div>
-      <div class="post-list">
-        {featured.map((post, index) => (
-          <PostCard {post} {index} />
+      <div class="post-rows">
+        {featured.map((post) => (
+          <PostCard {post} />
         ))}
       </div>
     </section>
 
-    <section class="column-notes" aria-label="Column guide" data-bento-grid>
-      <article class="bento-card" id="space">
-        <p class="eyebrow">ORBIT 01 / COSMOS</p>
-        <h2>
-          <span class="zh-only">宇宙档案</span>
-          <span class="en-only">Cosmic archive</span>
-        </h2>
-        <p>
-          <span class="zh-only">关于航天、成长，以及把边界变成问题的方式。</span>
-          <span class="en-only">Spaceflight, growth, and the habit of turning limits into questions.</span>
-        </p>
-        <a href={`${base}posts/2026-07-11-spacex-cosmic-archive/`}>
-          <span class="zh-only">阅读 SpaceX 长文</span>
-          <span class="en-only">Read the SpaceX essay</span> <b>↗</b>
-        </a>
+    <section class="column-notes" aria-label="Column guide">
+      <article class="column-note" id="space" data-reveal>
+        <div>
+          <p class="eyebrow">ORBIT 01 / COSMOS</p>
+          <h3>
+            <span class="zh-only">宇宙档案</span>
+            <span class="en-only">Cosmic archive</span>
+          </h3>
+        </div>
+        <div>
+          <p>
+            <span class="zh-only">关于航天、成长，以及把边界变成问题的方式。</span>
+            <span class="en-only">Spaceflight, growth, and the habit of turning limits into questions.</span>
+          </p>
+          <a class="link" href={`${base}posts/2026-07-11-spacex-cosmic-archive/`}>
+            <span class="zh-only">阅读 SpaceX 长文</span>
+            <span class="en-only">Read the SpaceX essay</span>
+            <span class="arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        </div>
       </article>
-      <article class="bento-card" id="ai">
-        <p class="eyebrow">ORBIT 02 / TECH</p>
-        <h2>
-          <span class="zh-only">科技</span>
-          <span class="en-only">Tech</span> / <span class="zh-only">思考实验</span>
-          <span class="en-only">Field notes</span>
-        </h2>
-        <p>
-          <span class="zh-only">从模型幻觉出发，记录人和自己造的工具如何更诚实地协作。</span>
-          <span class="en-only">
-            Starting with model hallucinations: how people and the tools they build can collaborate more honestly.
-          </span>
-        </p>
+      <article class="column-note" id="ai" data-reveal>
+        <div>
+          <p class="eyebrow">ORBIT 02 / TECH</p>
+          <h3>
+            <span class="zh-only">科技 / 思考实验</span>
+            <span class="en-only">Tech / Field notes</span>
+          </h3>
+        </div>
+        <div>
+          <p>
+            <span class="zh-only">从模型幻觉出发，记录人和自己造的工具如何更诚实地协作。</span>
+            <span class="en-only">
+              Starting with model hallucinations: how people and the tools they build can collaborate more honestly.
+            </span>
+          </p>
+        </div>
       </article>
-      <article class="bento-card" id="play">
-        <p class="eyebrow">ORBIT 03 / FICTION</p>
-        <h2>
-          <span class="zh-only">次元档案</span>
-          <span class="en-only">Fiction archive</span>
-        </h2>
-        <p>
-          <span class="zh-only">动画、漫画、小说与游戏都会在这里留下记录。</span>
-          <span class="en-only">Animation, comics, novels, and games belong here.</span>
-        </p>
+      <article class="column-note" id="play" data-reveal>
+        <div>
+          <p class="eyebrow">ORBIT 03 / FICTION</p>
+          <h3>
+            <span class="zh-only">次元档案</span>
+            <span class="en-only">Fiction archive</span>
+          </h3>
+        </div>
+        <div>
+          <p>
+            <span class="zh-only">动画、漫画、小说与游戏都会在这里留下记录。</span>
+            <span class="en-only">Animation, comics, novels, and games belong here.</span>
+          </p>
+        </div>
       </article>
     </section>
   </main>
 </BaseLayout>
+
+<style>
+  .start-orbits {
+    margin-bottom: clamp(64px, 9vw, 112px);
+  }
+
+  .start-reading {
+    margin-bottom: clamp(48px, 7vw, 88px);
+  }
+</style>

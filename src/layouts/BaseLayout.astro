@@ -1,6 +1,7 @@
 ---
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
 import '../styles/global.css';
-import fontUrl from '../assets/fonts/misans-ui-subset.woff2?url';
 import Footer from '../components/Footer.astro';
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
   article?: { publishedTime: string; author: string };
   jsonLd?: Record<string, unknown>;
   footer?: { zh: string; en: string };
+  hero?: boolean;
 }
 
 const {
@@ -19,28 +21,36 @@ const {
   article,
   jsonLd,
   footer,
+  hero = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
 const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-lang="zh" data-theme="dark">
+<html lang="zh-CN" data-lang="zh" data-theme="dark" data-hero={hero ? '' : undefined}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c0d10" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0b0f" />
     <script is:inline>
-      document.documentElement.classList.add('js');
-      try {
-        const language = localStorage.getItem('bruce-language') === 'en' ? 'en' : 'zh';
-        document.documentElement.dataset.lang = language;
-        document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
-        const theme = localStorage.getItem('bruce-theme') === 'light' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = theme;
-        const themeMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f6f5f2' : '#0c0d10');
-      } catch {}
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        let lang = 'zh';
+        let theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        try {
+          if (localStorage.getItem('bruce-language') === 'en') lang = 'en';
+          const stored = localStorage.getItem('bruce-theme');
+          if (stored === 'light' || stored === 'dark') theme = stored;
+        } catch {}
+        root.dataset.lang = lang;
+        root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        root.dataset.theme = theme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', theme === 'light' ? '#f4f1ea' : '#0a0b0f');
+      })();
     </script>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -61,257 +71,191 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
     />
     <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL}apple-touch-icon.png`} />
     <link rel="manifest" href={`${import.meta.env.BASE_URL}site.webmanifest`} />
-    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="alternate" type="application/rss+xml" title="Bruce Log" href={`${import.meta.env.BASE_URL}rss.xml`} />
     <title>{title}</title>
     {jsonLd && (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
     )}
   </head>
   <body>
-    <div class="bg-nebula" aria-hidden="true"></div>
-    <div class="bg-grid-spotlight" aria-hidden="true"></div>
     <a class="skip-link" href="#main-content">
       <span class="zh-only">跳到主要内容</span>
       <span class="en-only">Skip to content</span>
     </a>
     {article && (
-      <div class="scroll-progress" aria-hidden="true">
-        <span data-scroll-progress />
+      <div class="progress" aria-hidden="true">
+        <span data-progress />
       </div>
     )}
     <slot />
     <Footer {...footer} />
+    <div class="paper-grain" aria-hidden="true"></div>
     <button class="to-top" type="button" data-to-top aria-label="返回顶部">
-      ↑
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+        <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      </svg>
     </button>
     <script is:inline>
       (() => {
-        const langKey = 'bruce-language';
-        const themeKey = 'bruce-theme';
         const root = document.documentElement;
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+        const labels = {
+          zh: { top: '返回顶部', theme: '切换深浅主题', menu: '展开导航菜单' },
+          en: { top: 'Back to top', theme: 'Toggle color theme', menu: 'Toggle navigation menu' },
+        };
+        const setLabel = (selector, text) =>
+          document.querySelectorAll(selector).forEach((el) => el.setAttribute('aria-label', text));
 
-        // 1. 双主题管理 + 圆形光圈扩散转场（Circular Reveal）+ Giscus 联动
-        const syncGiscusTheme = (theme) => {
-          const iframe = document.querySelector('iframe.giscus-frame');
-          if (!iframe?.contentWindow) return;
-          iframe.contentWindow.postMessage(
+        /* Theme ------------------------------------------------------- */
+        const syncGiscus = (theme) => {
+          const frame = document.querySelector('iframe.giscus-frame');
+          frame?.contentWindow?.postMessage(
             { giscus: { setConfig: { theme: theme === 'light' ? 'light' : 'transparent_dark' } } },
             'https://giscus.app',
           );
         };
-
-        const applyTheme = (theme, suppressTransition = false) => {
-          const nextTheme = theme === 'light' ? 'light' : 'dark';
-          if (suppressTransition) root.classList.add('theme-transitioning');
-          root.dataset.theme = nextTheme;
-          try {
-            localStorage.setItem(themeKey, nextTheme);
-          } catch {}
-          const themeMeta = document.querySelector('meta[name="theme-color"]');
-          if (themeMeta) themeMeta.setAttribute('content', nextTheme === 'light' ? '#f6f5f2' : '#0c0d10');
-          document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-            button.setAttribute('aria-pressed', String(nextTheme === 'light'));
-          });
-          syncGiscusTheme(nextTheme);
-          if (suppressTransition) {
-            void root.offsetWidth;
-            requestAnimationFrame(() => root.classList.remove('theme-transitioning'));
-          }
-        };
-
-        const toggleThemeWithReveal = (event, button) => {
-          const nextTheme = root.dataset.theme === 'light' ? 'dark' : 'light';
-          if (reduceMotion.matches || typeof document.startViewTransition !== 'function') {
-            applyTheme(nextTheme, true);
-            return;
-          }
-          const rect = button.getBoundingClientRect();
-          const x = event.clientX || rect.left + rect.width / 2;
-          const y = event.clientY || rect.top + rect.height / 2;
-          const maxRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-          root.dataset.vt = 'theme';
-          const transition = document.startViewTransition(() => applyTheme(nextTheme, false));
-          transition.ready
-            .then(() => {
-              root.animate(
-                {
-                  clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxRadius}px at ${x}px ${y}px)`],
-                },
-                {
-                  duration: 460,
-                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                  pseudoElement: '::view-transition-new(root)',
-                },
-              );
-            })
-            .catch(() => {});
-          transition.finished
-            .finally(() => {
-              delete root.dataset.vt;
-            })
-            .catch(() => {});
-        };
-
-        // 2. 双语切换 + 导航栏弹性滑动胶囊联动
-        let refreshNavPill = () => {};
-        let refreshTocSpy = () => {};
-
-        const setLanguage = (language) => {
-          const nextLanguage = language === 'en' ? 'en' : 'zh';
-          root.dataset.lang = nextLanguage;
-          root.lang = nextLanguage === 'zh' ? 'zh-CN' : 'en';
-          try {
-            localStorage.setItem(langKey, nextLanguage);
-          } catch {}
-          const toTopLabel = nextLanguage === 'zh' ? '返回顶部' : 'Back to top';
-          document.querySelectorAll('[data-to-top]').forEach((button) => button.setAttribute('aria-label', toTopLabel));
-          const themeLabel = nextLanguage === 'zh' ? '切换深浅主题' : 'Toggle color theme';
+        const applyTheme = (theme, persist) => {
+          root.dataset.theme = theme;
           document
-            .querySelectorAll('[data-theme-toggle]')
-            .forEach((button) => button.setAttribute('aria-label', themeLabel));
-          const menuLabel = nextLanguage === 'zh' ? '展开导航菜单' : 'Toggle navigation menu';
-          document
-            .querySelectorAll('[data-nav-toggle]')
-            .forEach((button) => button.setAttribute('aria-label', menuLabel));
-          requestAnimationFrame(() => {
-            refreshNavPill();
-            refreshTocSpy();
-          });
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', theme === 'light' ? '#f4f1ea' : '#0a0b0f');
+          if (persist) {
+            try {
+              localStorage.setItem('bruce-theme', theme);
+            } catch {}
+          }
+          syncGiscus(theme);
         };
-
-        let storedLang = 'zh';
-        let storedTheme = 'dark';
-        try {
-          storedLang = localStorage.getItem(langKey) === 'en' ? 'en' : 'zh';
-          storedTheme = localStorage.getItem(themeKey) === 'light' ? 'light' : 'dark';
-        } catch {}
-        applyTheme(storedTheme, false);
-        setLanguage(storedLang);
-
         document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-          button.addEventListener('click', (event) => toggleThemeWithReveal(event, button));
-        });
-
-        document.querySelectorAll('[data-language-toggle]').forEach((button) => {
           button.addEventListener('click', () => {
-            setLanguage(root.dataset.lang === 'zh' ? 'en' : 'zh');
-            if (!reduceMotion.matches) {
-              document.querySelector('main')?.animate(
-                [
-                  { opacity: 0.35, transform: 'translateY(4px)' },
-                  { opacity: 1, transform: 'none' },
-                ],
-                { duration: 200, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
-              );
-            }
-          });
-        });
-
-        // 3. 桌面端导航栏弹性滑动胶囊
-        const navLinksWrap = document.querySelector('[data-nav-links]');
-        const navPill = document.querySelector('[data-nav-pill]');
-        if (navLinksWrap && navPill) {
-          const navItems = [...navLinksWrap.querySelectorAll('a')];
-          const placePill = (target) => {
-            if (!target || target.offsetWidth === 0) {
-              navPill.style.opacity = '0';
+            const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+            if (reduceMotion.matches || typeof document.startViewTransition !== 'function') {
+              applyTheme(next, true);
               return;
             }
-            navPill.style.setProperty('--pill-x', `${target.offsetLeft - 8}px`);
-            navPill.style.setProperty('--pill-w', `${target.offsetWidth + 16}px`);
-            navPill.style.opacity = '1';
-          };
-          const activeLink = () => navLinksWrap.querySelector('a.active');
-          refreshNavPill = () => placePill(activeLink());
-          navItems.forEach((link) => {
-            link.addEventListener('mouseenter', () => placePill(link));
-            link.addEventListener('focus', () => placePill(link));
+            root.dataset.vt = 'theme';
+            const transition = document.startViewTransition(() => applyTheme(next, true));
+            transition.finished.finally(() => delete root.dataset.vt).catch(() => {});
           });
-          navLinksWrap.addEventListener('mouseleave', () => placePill(activeLink()));
-          navLinksWrap.addEventListener('focusout', (event) => {
-            if (!navLinksWrap.contains(event.relatedTarget)) placePill(activeLink());
-          });
-          window.addEventListener('resize', refreshNavPill, { passive: true });
-          requestAnimationFrame(refreshNavPill);
-        }
+        });
+        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', (event) => {
+          let stored = null;
+          try {
+            stored = localStorage.getItem('bruce-theme');
+          } catch {}
+          if (!stored) applyTheme(event.matches ? 'light' : 'dark', false);
+        });
 
-        // 4. 滚动状态（毛玻璃悬浮态、文章发光进度条、返回顶部）
-        const progress = document.querySelector('[data-scroll-progress]');
-        const toTop = document.querySelector('[data-to-top]');
-        const updateScrollUI = () => {
-          const max = document.documentElement.scrollHeight - window.innerHeight;
-          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-          root.classList.toggle('is-scrolled', window.scrollY > 8);
-          if (progress) progress.style.transform = `scaleX(${ratio})`;
-          if (toTop) toTop.classList.toggle('is-visible', window.scrollY > 420);
+        /* Language ---------------------------------------------------- */
+        let onLanguage = () => {};
+        const setLanguage = (lang) => {
+          root.dataset.lang = lang;
+          root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+          try {
+            localStorage.setItem('bruce-language', lang);
+          } catch {}
+          setLabel('[data-to-top]', labels[lang].top);
+          setLabel('[data-theme-toggle]', labels[lang].theme);
+          setLabel('[data-menu-toggle]', labels[lang].menu);
+          requestAnimationFrame(() => onLanguage());
         };
-        window.addEventListener('scroll', updateScrollUI, { passive: true });
+        setLanguage(root.dataset.lang === 'en' ? 'en' : 'zh');
+        document.querySelectorAll('[data-language-toggle]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const next = root.dataset.lang === 'zh' ? 'en' : 'zh';
+            if (reduceMotion.matches || typeof document.startViewTransition !== 'function') {
+              setLanguage(next);
+              return;
+            }
+            root.dataset.vt = 'lang';
+            const transition = document.startViewTransition(() => setLanguage(next));
+            transition.finished.finally(() => delete root.dataset.vt).catch(() => {});
+          });
+        });
+
+        /* Menu sheet -------------------------------------------------- */
+        const menuButton = document.querySelector('[data-menu-toggle]');
+        const sheet = document.querySelector('[data-nav-sheet]');
+        const setMenu = (open) => {
+          root.classList.toggle('menu-open', open);
+          menuButton?.setAttribute('aria-expanded', String(open));
+          document.body.style.overflow = open ? 'hidden' : '';
+          if (sheet) sheet.inert = !open;
+        };
+        if (sheet) sheet.inert = true;
+        menuButton?.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
+        sheet?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && root.classList.contains('menu-open')) {
+            setMenu(false);
+            menuButton?.focus();
+          }
+        });
+        window.matchMedia('(min-width: 761px)').addEventListener('change', (event) => {
+          if (event.matches) setMenu(false);
+        });
+
+        /* Scroll state ------------------------------------------------ */
+        const progress = document.querySelector('[data-progress]');
+        const toTop = document.querySelector('[data-to-top]');
+        let scrollTicking = false;
+        const onScroll = () => {
+          scrollTicking = false;
+          const y = window.scrollY;
+          root.classList.toggle('is-scrolled', y > 24);
+          toTop?.classList.toggle('is-visible', y > 800);
+          const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const ratio = Math.min(1, Math.max(0, y / max));
+          root.style.setProperty('--scroll-p', ratio.toFixed(4));
+          if (progress) {
+            progress.style.transform = `scaleX(${ratio})`;
+          }
+        };
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!scrollTicking) {
+              scrollTicking = true;
+              requestAnimationFrame(onScroll);
+            }
+          },
+          { passive: true },
+        );
+        onScroll();
         toTop?.addEventListener('click', () =>
           window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' }),
         );
-        updateScrollUI();
 
-        // 5. 移动端轻量导航抽屉（与毛玻璃顶栏为同级兄弟，零层叠上下文阻塞）
-        const navBar = document.querySelector('[data-nav-bar]');
-        const navToggle = document.querySelector('[data-nav-toggle]');
-        const navDrawer = document.querySelector('[data-nav-drawer]');
-        const setDrawerOpen = (open) => {
-          if (!navToggle || !navDrawer) return;
-          navToggle.setAttribute('aria-expanded', String(open));
-          navDrawer.hidden = !open;
-          navBar?.classList.toggle('is-menu-open', open);
-        };
-        navToggle?.addEventListener('click', () => {
-          setDrawerOpen(navToggle.getAttribute('aria-expanded') !== 'true');
-        });
-        navDrawer?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setDrawerOpen(false)));
-        document.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape') setDrawerOpen(false);
-        });
-        document.addEventListener('click', (event) => {
-          if (navBar && navDrawer && !navBar.contains(event.target) && !navDrawer.contains(event.target)) {
-            setDrawerOpen(false);
-          }
-        });
-        window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
-          if (event.matches) setDrawerOpen(false);
-        });
-
-        // 6. 代码块 32px 固定顶栏 + Copy 按钮 + 表格横滑包装
+        /* Code blocks and tables ------------------------------------- */
         document.querySelectorAll('.prose pre').forEach((pre) => {
           if (pre.closest('.code-block')) return;
-          const wrapper = document.createElement('div');
-          wrapper.className = 'code-block';
-          const header = document.createElement('div');
-          header.className = 'code-block-header';
+          const wrap = document.createElement('div');
+          wrap.className = 'code-block';
+          const head = document.createElement('div');
+          head.className = 'code-head';
           const lang = document.createElement('span');
-          lang.className = 'code-block-lang';
           lang.textContent = (pre.getAttribute('data-language') || 'text').toLowerCase();
-          const copyBtn = document.createElement('button');
-          copyBtn.type = 'button';
-          copyBtn.className = 'code-copy-btn';
-          copyBtn.textContent = 'Copy';
-          let resetTimer;
-          copyBtn.addEventListener('click', async () => {
-            const codeText = (pre.querySelector('code')?.textContent ?? pre.textContent ?? '').replace(/\n$/, '');
+          const copy = document.createElement('button');
+          copy.type = 'button';
+          copy.className = 'code-copy';
+          copy.textContent = 'Copy';
+          let timer;
+          copy.addEventListener('click', async () => {
             try {
-              if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(codeText);
+              await navigator.clipboard?.writeText((pre.querySelector('code')?.textContent ?? '').replace(/\n$/, ''));
             } catch {}
-            clearTimeout(resetTimer);
-            copyBtn.textContent = 'Copied ✓';
-            copyBtn.classList.add('is-copied');
-            resetTimer = setTimeout(() => {
-              copyBtn.textContent = 'Copy';
-              copyBtn.classList.remove('is-copied');
-            }, 1500);
+            clearTimeout(timer);
+            copy.textContent = 'Copied ✓';
+            copy.classList.add('is-copied');
+            timer = setTimeout(() => {
+              copy.textContent = 'Copy';
+              copy.classList.remove('is-copied');
+            }, 1600);
           });
-          header.append(lang, copyBtn);
-          pre.parentNode?.insertBefore(wrapper, pre);
-          wrapper.append(header, pre);
+          head.append(lang, copy);
+          pre.parentNode?.insertBefore(wrap, pre);
+          wrap.append(head, pre);
         });
-
         document.querySelectorAll('.prose table').forEach((table) => {
           if (table.closest('.table-wrap')) return;
           const wrap = document.createElement('div');
@@ -320,216 +264,104 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
           wrap.append(table);
         });
 
-        // 7. 精细指针专属：单 rAF 节流 Bento 联动边框流光 + 轻 3D 倾角(±2.5deg) + 背景坐标探照灯 + 磁性 CTA(<=4px)
-        if (finePointer.matches && !reduceMotion.matches) {
-          const grids = [...document.querySelectorAll('[data-bento-grid]')];
-          const magnetics = [...document.querySelectorAll('[data-magnetic]')];
-          let pointerX = -9999;
-          let pointerY = -9999;
-          let rafId = 0;
-
-          const updatePointerEffects = () => {
-            rafId = 0;
-            root.style.setProperty('--spot-x', `${pointerX}px`);
-            root.style.setProperty('--spot-y', `${pointerY}px`);
-            root.classList.add('has-pointer');
-
-            grids.forEach((grid) => {
-              const gridRect = grid.getBoundingClientRect();
-              const nearGrid =
-                pointerX >= gridRect.left - 240 &&
-                pointerX <= gridRect.right + 240 &&
-                pointerY >= gridRect.top - 240 &&
-                pointerY <= gridRect.bottom + 240;
-              const cards = grid.querySelectorAll('.bento-card');
-              cards.forEach((card) => {
-                if (!nearGrid) return;
-                const rect = card.getBoundingClientRect();
-                const lx = pointerX - rect.left;
-                const ly = pointerY - rect.top;
-                card.style.setProperty('--mouse-x', `${lx}px`);
-                card.style.setProperty('--mouse-y', `${ly}px`);
-
-                if (card.hasAttribute('data-tilt')) {
-                  const inside = lx >= 0 && lx <= rect.width && ly >= 0 && ly <= rect.height;
-                  if (inside) {
-                    const nx = (lx / rect.width - 0.5) * 2;
-                    const ny = (ly / rect.height - 0.5) * 2;
-                    const rx = Math.max(-2.5, Math.min(2.5, -ny * 2.5));
-                    const ry = Math.max(-2.5, Math.min(2.5, nx * 2.5));
-                    card.style.setProperty('--tilt-x', `${rx.toFixed(2)}deg`);
-                    card.style.setProperty('--tilt-y', `${ry.toFixed(2)}deg`);
-                  } else {
-                    card.style.setProperty('--tilt-x', '0deg');
-                    card.style.setProperty('--tilt-y', '0deg');
-                  }
-                }
-              });
-            });
-
-            magnetics.forEach((el) => {
-              const rect = el.getBoundingClientRect();
-              const inside =
-                pointerX >= rect.left - 12 &&
-                pointerX <= rect.right + 12 &&
-                pointerY >= rect.top - 12 &&
-                pointerY <= rect.bottom + 12;
-              if (inside) {
-                const dx = Math.max(-4, Math.min(4, (pointerX - (rect.left + rect.width / 2)) * 0.14));
-                const dy = Math.max(-4, Math.min(4, (pointerY - (rect.top + rect.height / 2)) * 0.2));
-                el.style.setProperty('--mag-x', `${dx.toFixed(2)}px`);
-                el.style.setProperty('--mag-y', `${dy.toFixed(2)}px`);
-              } else {
-                el.style.setProperty('--mag-x', '0px');
-                el.style.setProperty('--mag-y', '0px');
-              }
-            });
-          };
-
-          window.addEventListener(
-            'pointermove',
-            (event) => {
-              pointerX = event.clientX;
-              pointerY = event.clientY;
-              if (!rafId) rafId = requestAnimationFrame(updatePointerEffects);
-            },
-            { passive: true },
-          );
-
-          document.addEventListener('pointerleave', () => {
-            root.classList.remove('has-pointer');
-            document.querySelectorAll('[data-tilt]').forEach((card) => {
-              card.style.setProperty('--tilt-x', '0deg');
-              card.style.setProperty('--tilt-y', '0deg');
-            });
-            magnetics.forEach((el) => {
-              el.style.setProperty('--mag-x', '0px');
-              el.style.setProperty('--mag-y', '0px');
-            });
-          });
-        }
-
-        // 8. 首屏 400ms 等宽字符解码 & 遥测数字滚入（仅触发一次，含兜底）
-        if (!reduceMotion.matches) {
-          const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/·';
-          document.querySelectorAll('[data-scramble]').forEach((el) => {
-            const target = el.getAttribute('data-scramble') || el.textContent || '';
-            const start = performance.now();
-            const duration = 400;
-            const step = (now) => {
-              const p = Math.min(1, (now - start) / duration);
-              const settled = Math.floor(p * target.length);
-              el.textContent = [...target]
-                .map((ch, idx) =>
-                  idx < settled || ch === ' ' || ch === '/' ? ch : glyphs[Math.floor(Math.random() * glyphs.length)],
-                )
-                .join('');
-              if (p < 1) requestAnimationFrame(step);
-              else el.textContent = target;
-            };
-            requestAnimationFrame(step);
-          });
-
-          document.querySelectorAll('[data-count]').forEach((el) => {
-            const target = Number(el.getAttribute('data-count') || '0');
-            if (!Number.isFinite(target) || target <= 0) return;
-            const start = performance.now();
-            const duration = 420;
-            const step = (now) => {
-              const p = Math.min(1, (now - start) / duration);
-              const eased = 1 - Math.pow(1 - p, 3);
-              const val = Math.round(eased * target);
-              el.textContent = String(val).padStart(2, '0');
-              if (p < 1) requestAnimationFrame(step);
-              else el.textContent = String(target).padStart(2, '0');
-            };
-            requestAnimationFrame(step);
-          });
-        }
-
-        // 9. 视口入场动画 + 防卡死安全兜底（绝不卡死在 opacity: 0）
-        const revealTargets = [
-          ...document.querySelectorAll(
-            '.post-card, .lab-card, .topic-orbit, .column-notes article, .metric-grid > div, .bar-list, .year-list, .related-notes, .article-pagination',
-          ),
-        ].filter((el) => !el.closest('.home-bento'));
-
-        const revealIfNearViewport = () => {
-          const vh = window.innerHeight || 900;
-          revealTargets.forEach((el) => {
-            if (el.classList.contains('is-visible')) return;
-            const rect = el.getBoundingClientRect();
-            if (rect.top < vh * 1.05) el.classList.add('is-visible');
-          });
-        };
-
-        if ('IntersectionObserver' in window && !reduceMotion.matches) {
+        /* Scroll reveal (with a hard fallback so nothing stays hidden) */
+        const revealItems = [...document.querySelectorAll('[data-reveal]')];
+        const revealAll = () => revealItems.forEach((el) => el.classList.add('is-in'));
+        if (reduceMotion.matches || !('IntersectionObserver' in window)) {
+          revealAll();
+        } else {
           const observer = new IntersectionObserver(
             (entries) => {
-              entries
-                .filter((entry) => entry.isIntersecting)
-                .forEach((entry, index) => {
-                  entry.target.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 55}ms`);
-                  entry.target.classList.add('is-visible');
-                  observer.unobserve(entry.target);
-                });
+              let order = 0;
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.style.setProperty('--reveal-delay', `${Math.min(order, 5) * 70}ms`);
+                entry.target.classList.add('is-in');
+                observer.unobserve(entry.target);
+                order += 1;
+              });
             },
-            { rootMargin: '0px 0px -4% 0px', threshold: 0.01 },
+            { rootMargin: '0px 0px -4% 0px', threshold: 0.02 },
           );
-          revealTargets.forEach((target) => observer.observe(target));
-          setTimeout(revealIfNearViewport, 700);
-          window.addEventListener('scroll', revealIfNearViewport, { passive: true });
-        } else {
-          revealTargets.forEach((target) => target.classList.add('is-visible'));
+          revealItems.forEach((el) => observer.observe(el));
+          window.addEventListener('load', () => setTimeout(revealAll, 3200), { once: true });
         }
 
-        // 10. 文章页右侧 220px Sticky Scroll-Spy 目录与滑动指示竖条
-        const tocBody = document.querySelector('[data-toc-body]');
-        const tocIndicator = document.querySelector('[data-toc-indicator]');
-        if (tocBody && tocIndicator) {
-          const syncActiveToc = () => {
-            const langClass = root.dataset.lang === 'en' ? '.lang-en' : '.lang-zh';
-            const activeList = tocBody.querySelector(`ol${langClass}`);
-            if (!activeList) {
-              tocIndicator.style.opacity = '0';
-              return;
-            }
-            const links = [...activeList.querySelectorAll('a[href^="#"]')];
-            if (!links.length) {
-              tocIndicator.style.opacity = '0';
-              return;
-            }
-            let currentLink = links[0];
-            for (const link of links) {
-              const id = decodeURIComponent(link.getAttribute('href')?.slice(1) || '');
-              const heading = document.getElementById(id);
-              if (heading && heading.getBoundingClientRect().top <= 128) {
-                currentLink = link;
+        /* Planetary inertia for orbit instruments (smooth speed-up, never rewinds) */
+        if (!reduceMotion.matches) {
+          document.querySelectorAll('.orbit').forEach((card) => {
+            const spinners = [...card.querySelectorAll('.orbit-glyph .spin')];
+            if (!spinners.length) return;
+            let rafId = 0;
+            let targetRate = 1;
+            let currentRate = 1;
+            const stepRate = () => {
+              currentRate += (targetRate - currentRate) * 0.12;
+              if (Math.abs(targetRate - currentRate) < 0.02) {
+                currentRate = targetRate;
+                rafId = 0;
+              } else {
+                rafId = requestAnimationFrame(stepRate);
               }
-            }
-            links.forEach((link) => link.classList.toggle('is-active', link === currentLink));
-            const bodyRect = tocBody.getBoundingClientRect();
-            const linkRect = currentLink.getBoundingClientRect();
-            if (linkRect.height > 0) {
-              tocIndicator.style.transform = `translateY(${Math.round(linkRect.top - bodyRect.top)}px)`;
-              tocIndicator.style.height = `${Math.round(linkRect.height)}px`;
-              tocIndicator.style.opacity = '1';
-            }
-          };
-          refreshTocSpy = syncActiveToc;
-          let spyRaf = 0;
-          const scheduleSpy = () => {
-            if (!spyRaf) {
-              spyRaf = requestAnimationFrame(() => {
-                spyRaf = 0;
-                syncActiveToc();
+              spinners.forEach((el) => {
+                el.getAnimations().forEach((anim) => {
+                  if (typeof anim.updatePlaybackRate === 'function') {
+                    anim.updatePlaybackRate(currentRate);
+                  } else {
+                    anim.playbackRate = currentRate;
+                  }
+                });
               });
+            };
+            card.addEventListener('pointerenter', () => {
+              targetRate = 6.5;
+              if (!rafId) rafId = requestAnimationFrame(stepRate);
+            });
+            card.addEventListener('pointerleave', () => {
+              targetRate = 1;
+              if (!rafId) rafId = requestAnimationFrame(stepRate);
+            });
+          });
+        }
+
+        /* Table of contents scroll-spy ------------------------------- */
+        const tocBody = document.querySelector('[data-toc-body]');
+        const indicator = document.querySelector('[data-toc-indicator]');
+        if (tocBody && indicator) {
+          const sync = () => {
+            const list = tocBody.querySelector(root.dataset.lang === 'en' ? 'ol.lang-en' : 'ol.lang-zh');
+            const links = list ? [...list.querySelectorAll('a')] : [];
+            if (!links.length) {
+              indicator.style.opacity = '0';
+              return;
+            }
+            let current = links[0];
+            for (const link of links) {
+              const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+              if (target && target.getBoundingClientRect().top <= 140) current = link;
+            }
+            links.forEach((link) => link.classList.toggle('is-active', link === current));
+            const top = current.getBoundingClientRect().top - tocBody.getBoundingClientRect().top;
+            if (current.offsetHeight > 0) {
+              indicator.style.transform = `translateY(${Math.round(top)}px)`;
+              indicator.style.height = `${current.offsetHeight}px`;
+              indicator.style.opacity = '1';
             }
           };
-          window.addEventListener('scroll', scheduleSpy, { passive: true });
-          window.addEventListener('resize', scheduleSpy, { passive: true });
-          document.querySelector('[data-article-toc]')?.addEventListener('toggle', scheduleSpy);
-          requestAnimationFrame(syncActiveToc);
+          let spyTicking = false;
+          const schedule = () => {
+            if (spyTicking) return;
+            spyTicking = true;
+            requestAnimationFrame(() => {
+              spyTicking = false;
+              sync();
+            });
+          };
+          onLanguage = schedule;
+          window.addEventListener('scroll', schedule, { passive: true });
+          window.addEventListener('resize', schedule, { passive: true });
+          document.querySelector('[data-toc]')?.addEventListener('toggle', schedule);
+          schedule();
         }
       })();
     </script>

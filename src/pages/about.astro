@@ -12,27 +12,41 @@ const { Content: AboutEn } = await render(aboutEn);
 
 <BaseLayout title="About · Bruce Log">
   <Nav active="about" />
-  <main class="container page-main about-page" id="main-content">
-    <p class="eyebrow">03 / OPERATOR</p>
-    <h1 class="page-title">
-      <span class="zh-only">
-        关于<strong>我</strong>
-      </span>
-      <span class="en-only">
-        About <strong>me</strong>
-      </span>
-    </h1>
+  <main class="container page" id="main-content">
+    <header class="page-head">
+      <p class="eyebrow fade-in">03 / OPERATOR</p>
+      <h1 class="page-title">
+        <span class="zh-only">
+          <span class="rise">
+            <span>
+              关于<strong>我</strong>
+            </span>
+          </span>
+        </span>
+        <span class="en-only">
+          <span class="rise">
+            <span>
+              About <strong>me</strong>
+            </span>
+          </span>
+        </span>
+      </h1>
+    </header>
     <div class="about-grid">
-      <div class="about-orbit" aria-hidden="true">
-        <span>BRUCE</span>
-        <i></i>
-        <b>✦</b>
-      </div>
-      <div class="prose lang-zh">
-        <AboutZh />
-      </div>
-      <div class="prose lang-en">
-        <AboutEn />
+      <aside class="about-portrait fade-in" style="--d: 300ms" aria-hidden="true">
+        <div class="about-planet"></div>
+        <p class="about-caption">
+          <span class="numeral">Bruce</span>
+          STATUS: CURIOUS · SINCE 2024.05
+        </p>
+      </aside>
+      <div>
+        <div class="prose lang-zh fade-in" style="--d: 400ms">
+          <AboutZh />
+        </div>
+        <div class="prose lang-en fade-in" style="--d: 400ms">
+          <AboutEn />
+        </div>
       </div>
     </div>
   </main>

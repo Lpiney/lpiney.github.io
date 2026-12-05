@@ -4,60 +4,58 @@ import { tagSlug, getTagCounts, hasTagPage } from '../utils/tags';
 import { readingTime } from '../utils/reading-time';
 import { postTransitionName } from '../utils/transition';
 
-const {
-  post,
-  index = 0,
-  enableTransition = true,
-} = Astro.props as {
+interface Props {
   post: CollectionEntry<'posts'>;
-  index?: number;
   enableTransition?: boolean;
-};
-const date = post.data.date.toLocaleDateString('zh-CN', {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { post, enableTransition = true, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const date = post.data.date;
+const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+const day = String(date.getUTCDate()).padStart(2, '0');
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const { zhMinutes, enMinutes } = readingTime(post.body ?? '');
+const { zhMinutes, enMinutes, zhEditionOnly, enEditionOnly } = readingTime(post.body ?? '');
 const tagCounts = await getTagCounts();
 ---
 
-<article class="bento-card post-card">
-  <span class="post-accent-bar" aria-hidden="true"></span>
-  <div class="post-number">{String(index + 1).padStart(2, '0')}</div>
-  <div class="post-card-main">
-    <div class="eyebrow">
-      <time datetime={post.data.date.toISOString()}>{date}</time>
-      <span>•</span>
-      <span>{post.data.tags[0] || 'FIELD NOTE'}</span>
-      <span>•</span>
-      <span class="zh-only">{zhMinutes} 分钟</span>
-      <span class="en-only">{enMinutes} MIN</span>
-    </div>
-    <h2>
+<article class="post-row" data-reveal>
+  <div class="post-date">
+    <time class="numeral" datetime={date.toISOString()}>
+      {month}.{day}
+    </time>
+    <small>{date.getUTCFullYear()}</small>
+  </div>
+  <div class="post-body">
+    <Heading class="post-title">
       <a
         href={`${base}posts/${post.id}/`}
         style={enableTransition ? `view-transition-name: ${postTransitionName(post.id)}` : undefined}
       >
         {post.data.title}
       </a>
-    </h2>
-    {post.data.subtitle && <p>{post.data.subtitle}</p>}
-    <div class="post-card-footer">
-      <div class="tag-row">
+    </Heading>
+    {post.data.subtitle && <p class="post-sub">{post.data.subtitle}</p>}
+    <div class="post-meta">
+      <span>
+        <span class="zh-only">
+          {zhMinutes} 分钟阅读{enEditionOnly ? ' · EN' : ''}
+        </span>
+        <span class="en-only">
+          {enMinutes} min read{zhEditionOnly ? ' · ZH' : ''}
+        </span>
+      </span>
+      <span class="tag-list">
         {post.data.tags.map((tag) =>
           hasTagPage(tagCounts, tag) ? <a href={`${base}tags/${tagSlug(tag)}/`}>{tag}</a> : <span>{tag}</span>,
         )}
-      </div>
-      <span class="read-label">
-        <span class="zh-only">阅读记录</span>
-        <span class="en-only">Open note</span>
       </span>
     </div>
   </div>
-  <a class="post-arrow" href={`${base}posts/${post.id}/`} aria-label={`Read ${post.data.title}`}>
-    ↗
-  </a>
+  <span class="post-arrow" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+      <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+    </svg>
+  </span>
 </article>

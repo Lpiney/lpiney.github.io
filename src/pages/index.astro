@@ -3,6 +3,10 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import PostCard from '../components/PostCard.astro';
+import SkyHero from '../components/SkyHero.astro';
+import OrbitGlyph from '../components/OrbitGlyph.astro';
+import CelestialBackdrop from '../components/CelestialBackdrop.astro';
+import OrbitalPlate from '../components/OrbitalPlate.astro';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -11,6 +15,8 @@ const projects = (await getCollection('projects')).sort((a, b) => b.data.started
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const origin = Astro.site ?? Astro.url.origin;
 const archiveUrl = new URL(`${base}archive/`, origin).href;
+const leadPost = posts[0];
+const showSpaceXPlate = leadPost?.id === '2026-07-11-spacex-cosmic-archive';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -24,272 +30,486 @@ const jsonLd = {
     'query-input': 'required name=search_term_string',
   },
 };
+const orbits = [
+  {
+    kind: 'space' as const,
+    id: 'space',
+    label: 'ORBIT 01',
+    zh: '宇宙档案',
+    en: 'Cosmic archive',
+    descZh: '火箭、成长与长期主义。',
+    descEn: 'Rockets, growth, and long horizons.',
+  },
+  {
+    kind: 'ai' as const,
+    id: 'ai',
+    label: 'ORBIT 02',
+    zh: '科技 / 思考实验',
+    en: 'Tech / Field notes',
+    descZh: '工具、系统与更好的提问。',
+    descEn: 'Tools, systems, better questions.',
+  },
+  {
+    kind: 'play' as const,
+    id: 'play',
+    label: 'ORBIT 03',
+    zh: '次元档案',
+    en: 'Fiction archive',
+    descZh: '动画、漫画、小说、游戏与想象力。',
+    descEn: 'Animation, comics, novels, games, and imagination.',
+  },
+];
 ---
 
-<BaseLayout jsonLd={jsonLd}>
+<BaseLayout jsonLd={jsonLd} hero>
   <Nav active="home" />
-  <main class="container home-bento" id="main-content" data-bento-grid>
-    <!-- Row 1: 8 Cols Hero Mission + 4 Cols Precision Orbital Instrument -->
-    <section class="bento-card bento-hero boot-card" style="--boot-delay: 0ms" aria-labelledby="hero-title">
-      <div class="hero-top-row">
-        <div class="hero-kicker">
-          <span class="pulse" aria-hidden="true"></span>
-          <span class="zh-only">任务控制中心 · 在线</span>
-          <span class="en-only">Mission control · online</span>
-        </div>
-        <p class="hero-index" data-scramble="MISSION 01 / ONGOING">
-          MISSION 01 / ONGOING
-        </p>
+  <main id="main-content">
+    <SkyHero>
+      <div class="hero-kicker fade-in" style="--d: 180ms">
+        <span class="pulse" aria-hidden="true"></span>
+        <span class="zh-only">任务控制中心 · 在线</span>
+        <span class="en-only">Mission control · online</span>
       </div>
-
-      <h1 id="hero-title" class="hero-title">
+      <h1 class="hero-title">
         <span class="zh-only">
-          <span class="hero-line">
-            <span>离开世界之前</span>
+          <span class="rise">
+            <span style="--d: 280ms">离开世界之前</span>
           </span>
-          <span class="hero-line">
-            <span>
+          <span class="rise">
+            <span style="--d: 400ms">
               一切都是<strong>过程</strong>
             </span>
           </span>
         </span>
         <span class="en-only">
-          <span class="hero-line">
-            <span>Before leaving this world,</span>
+          <span class="rise">
+            <span style="--d: 280ms">Before leaving this world,</span>
           </span>
-          <span class="hero-line">
-            <span>
+          <span class="rise">
+            <span style="--d: 400ms">
               everything is <strong>in progress.</strong>
             </span>
           </span>
         </span>
       </h1>
-
-      <div class="hero-footer">
-        <p class="zh-only">关于机器人、独立游戏与那些值得反复思考的科技。</p>
-        <p class="en-only">Notes on robots, indie games, and technology worth thinking about twice.</p>
-        <div class="hero-actions">
-          <a href="#notes" class="cta-btn cta-primary" data-magnetic>
+      <div class="hero-foot">
+        <p class="hero-lede fade-in" style="--d: 460ms">
+          <span class="zh-only">关于机器人、独立游戏与那些值得反复思考的科技。</span>
+          <span class="en-only">Notes on robots, indie games, and technology worth thinking about twice.</span>
+        </p>
+        <div class="hero-actions fade-in" style="--d: 540ms">
+          <a href="#notes" class="hero-cta">
             <span class="zh-only">浏览文章</span>
             <span class="en-only">Browse notes</span>
-            <b>↓</b>
+            <b aria-hidden="true">↓</b>
           </a>
-          <a href={`${base}start/`} class="cta-btn cta-secondary" data-magnetic>
+          <a href={`${base}start/`} class="link hero-link">
             <span class="zh-only">从这里开始</span>
             <span class="en-only">Start here</span>
-            <b>↗</b>
+            <span class="arrow" aria-hidden="true">
+              ↗
+            </span>
           </a>
-          <a href={`${base}rss.xml`} class="text-link rss-link">
-            RSS <b>↗</b>
+          <a href={`${base}rss.xml`} class="link hero-link">
+            RSS{' '}
+            <span class="arrow" aria-hidden="true">
+              ↗
+            </span>
           </a>
         </div>
       </div>
-
-      <div class="hero-telemetry">
-        <div>
-          <strong data-count={posts.length}>{String(posts.length).padStart(2, '0')}</strong>
-          <span class="zh-only">篇已发布记录</span>
-          <span class="en-only">Published notes</span>
-        </div>
-        <div>
-          <strong data-count={projects.length}>{String(projects.length).padStart(2, '0')}</strong>
-          <span class="zh-only">项实验室项目</span>
-          <span class="en-only">Lab projects</span>
-        </div>
-        <div>
-          <strong>2024.05</strong>
-          <span class="zh-only">持续运行起点</span>
-          <span class="en-only">Active since</span>
-        </div>
-      </div>
-    </section>
-
-    <aside class="bento-card bento-cosmic boot-card" style="--boot-delay: 60ms" data-tilt aria-hidden="true">
-      <div class="cosmic-head">
-        <span>COSMIC ARCHIVE</span>
-        <span class="cosmic-freq">SYS · NOMINAL</span>
-      </div>
-      <div class="orbital-stage">
-        <svg class="orbital-svg" viewBox="0 0 280 280" fill="none">
-          <circle class="ring-path ring-outer" cx="140" cy="140" r="122" pathLength="100"></circle>
-          <circle class="ring-path ring-mid" cx="140" cy="140" r="88" pathLength="100"></circle>
-          <circle class="ring-path ring-inner" cx="140" cy="140" r="58" pathLength="100"></circle>
-        </svg>
-        <div class="orbit-rotator orbit-rotator-a">
-          <span class="orbit-dot"></span>
-        </div>
-        <div class="orbit-rotator orbit-rotator-b">
-          <span class="orbit-ring-dash"></span>
-        </div>
-        <div class="orbit-rotator orbit-rotator-c">
-          <span class="orbit-dot orbit-dot-small"></span>
-        </div>
-        <div class="signal-core">
-          <small>BRUCE LOG</small>
-          <b>✦</b>
-        </div>
-      </div>
-      <div class="signal-caption">
+      <p class="hero-telemetry fade-in" style="--d: 680ms" aria-hidden="true">
+        <span>MISSION 01 / ONGOING</span>
         <span>STATUS: CURIOUS</span>
         <span>SINCE 2024.05</span>
-      </div>
-    </aside>
-
-    <!-- Row 2: 4 + 4 + 4 Three Expanding Orbits -->
-    <a
-      class="bento-card bento-orbit topic-orbit-space boot-card"
-      style="--boot-delay: 120ms"
-      data-tilt
-      href={`${base}start/#space`}
-    >
-      <div class="bento-orbit-head">
-        <span class="topic-orbit-mark">✦</span>
-        <span class="eyebrow">ORBIT 01</span>
-      </div>
-      <h2>
-        <span class="zh-only">宇宙档案</span>
-        <span class="en-only">Cosmic archive</span>
-      </h2>
-      <p>
-        <span class="zh-only">火箭、成长与长期主义。</span>
-        <span class="en-only">Rockets, growth, and long horizons.</span>
       </p>
-      <span class="bento-orbit-arrow" aria-hidden="true">
-        ↗
-      </span>
-    </a>
+    </SkyHero>
 
-    <a
-      class="bento-card bento-orbit topic-orbit-ai boot-card"
-      style="--boot-delay: 180ms"
-      data-tilt
-      href={`${base}start/#ai`}
-    >
-      <div class="bento-orbit-head">
-        <span class="topic-orbit-mark">◎</span>
-        <span class="eyebrow">ORBIT 02</span>
-      </div>
-      <h2>
-        <span class="zh-only">科技 / 思考实验</span>
-        <span class="en-only">Tech / Field notes</span>
-      </h2>
-      <p>
-        <span class="zh-only">工具、系统与更好的提问。</span>
-        <span class="en-only">Tools, systems, better questions.</span>
-      </p>
-      <span class="bento-orbit-arrow" aria-hidden="true">
-        ↗
-      </span>
-    </a>
+    <div class="home-atlas">
+      <CelestialBackdrop />
 
-    <a
-      class="bento-card bento-orbit topic-orbit-play boot-card"
-      style="--boot-delay: 240ms"
-      data-tilt
-      href={`${base}start/#play`}
-    >
-      <div class="bento-orbit-head">
-        <span class="topic-orbit-mark">✧</span>
-        <span class="eyebrow">ORBIT 03</span>
-      </div>
-      <h2>
-        <span class="zh-only">次元档案</span>
-        <span class="en-only">Fiction archive</span>
-      </h2>
-      <p>
-        <span class="zh-only">动画、漫画、小说、游戏与想象力。</span>
-        <span class="en-only">Animation, comics, novels, games, and imagination.</span>
-      </p>
-      <span class="bento-orbit-arrow" aria-hidden="true">
-        ↗
-      </span>
-    </a>
-
-    <!-- Row 3: 8 Cols Latest Signals + 4 Cols Active Lab Bench -->
-    <section
-      class="bento-card bento-signals boot-card"
-      style="--boot-delay: 300ms"
-      id="notes"
-      aria-labelledby="signals-heading"
-    >
-      <div class="section-title">
-        <p class="eyebrow" id="signals-heading">
-          <span class="zh-only">最新信号</span>
-          <span class="en-only">Latest signals</span>
-        </p>
-        <a href={`${base}archive/`}>
-          <span>{String(posts.length).padStart(2, '0')} NOTES</span>
-          <b>↗</b>
-        </a>
-      </div>
-      <div class="post-list">
-        {posts.slice(0, 3).map((post, index) => (
-          <PostCard {post} {index} />
-        ))}
-      </div>
-      <div class="signals-start-banner">
-        <div>
-          <p class="eyebrow">START HERE · THREE EXPANDING ORBITS</p>
-          <p class="signals-start-copy">
-            <span class="zh-only">
-              三条正在展开的轨道——宇宙、AI、次元档案：从这里选择一条线索，进入完整的个人档案。
-            </span>
-            <span class="en-only">
-              Three expanding orbits — Space, AI, and fiction: choose a thread into the whole personal archive.
-            </span>
-          </p>
-        </div>
-        <a class="home-start-link" href={`${base}start/`}>
-          <span class="zh-only">从这里开始</span>
-          <span class="en-only">Start here</span> <b>↗</b>
-        </a>
-      </div>
-    </section>
-
-    <aside class="bento-card bento-bench boot-card" style="--boot-delay: 360ms" aria-labelledby="bench-heading">
-      <div class="section-title">
-        <p class="eyebrow" id="bench-heading">
-          <span class="zh-only">正在运行的实验</span>
-          <span class="en-only">Work in progress</span>
-        </p>
-        <a href={`${base}lab/`}>
-          <span>{String(projects.length).padStart(2, '0')} LABS</span>
-          <b>↗</b>
-        </a>
-      </div>
-      <ul class="bench-list">
-        {projects.slice(0, 4).map((project) => (
-          <li>
-            <a
-              href={project.data.link ?? `${base}lab/`}
-              target={project.data.link ? '_blank' : undefined}
-              rel={project.data.link ? 'noopener' : undefined}
-            >
-              <span class="bench-main">
-                <i class="status-dot" data-status={project.data.status.toLowerCase()} aria-hidden="true" />
-                <span class="bench-text">
-                  <strong>{project.data.title}</strong>
-                  <small>{project.data.category}</small>
-                </span>
-              </span>
-              <span class="bench-meta">
-                <time datetime={project.data.started.toISOString()}>{project.data.started.getFullYear()}</time>
-                <b>↗</b>
+      <div class="container home-stage home-stage-top">
+        <section class="section" id="notes" aria-labelledby="notes-title">
+          <div class="section-label" data-reveal>
+            <span class="numeral">01</span>
+            <h2 id="notes-title">
+              <span class="zh-only">最新信号</span>
+              <span class="en-only">Latest signals</span>
+            </h2>
+            <a class="link" href={`${base}archive/`}>
+              {String(posts.length).padStart(2, '0')} NOTES{' '}
+              <span class="arrow" aria-hidden="true">
+                ↗
               </span>
             </a>
-          </li>
-        ))}
-      </ul>
-      <div class="bench-footer">
-        <a class="text-link" href={`${base}lab/`}>
-          <span class="zh-only">查看全部实验</span>
-          <span class="en-only">Explore full lab</span> <b>↗</b>
-        </a>
-        <a class="bench-stats-link" href={`${base}stats/`}>
-          <span class="zh-only">信号统计</span>
-          <span class="en-only">Signals</span> <b>↗</b>
-        </a>
+            <!-- Code-drawn pulsar signal interferogram -->
+            <svg class="marginal-art" viewBox="0 0 168 64" fill="none" aria-hidden="true">
+              <line x1="0" y1="50" x2="164" y2="50" class="m-faint" />
+              <path class="m-wave-back" d="M0 36 Q24 36 42 28 T84 18 T126 32 T164 36" />
+              <path
+                class="m-wave"
+                d="M0 44 C26 44, 44 42, 58 26 C68 14, 76 8, 84 8 C92 8, 100 14, 110 26 C124 42, 142 44, 164 44"
+              />
+              <circle cx="84" cy="8" r="2.4" class="m-dot" />
+              <line x1="84" y1="12" x2="84" y2="50" class="m-dash" />
+              <text x="0" y="61" class="m-mono">
+                SIGNAL // 1420.4 MHz
+              </text>
+            </svg>
+          </div>
+          <div class="notes-column">
+            <div class="post-rows">
+              {posts.slice(0, 3).map((post) => (
+                <PostCard {post} />
+              ))}
+            </div>
+            {showSpaceXPlate && leadPost && <OrbitalPlate href={`${base}posts/${leadPost.id}/`} />}
+          </div>
+        </section>
       </div>
-    </aside>
+
+      <div class="section-band">
+        <div class="container">
+          <section class="section" aria-labelledby="orbits-title">
+            <div class="section-label" data-reveal>
+              <span class="numeral">02</span>
+              <h2 id="orbits-title">
+                <span class="zh-only">三条正在展开的轨道</span>
+                <span class="en-only">Three expanding orbits</span>
+              </h2>
+              <p>
+                <span class="zh-only">宇宙、AI、次元档案：从这里选择一条线索，进入完整的个人档案。</span>
+                <span class="en-only">Space, AI, and fiction: choose a thread into the whole personal archive.</span>
+              </p>
+              <a class="link" href={`${base}start/`}>
+                <span class="zh-only">从这里开始</span>
+                <span class="en-only">Start here</span>
+                <span class="arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            </div>
+            <div class="orbits">
+              {orbits.map((orbit) => (
+                <a class="orbit" href={`${base}start/#${orbit.id}`} data-reveal>
+                  <OrbitGlyph kind={orbit.kind} />
+                  <span class="eyebrow">{orbit.label}</span>
+                  <h3>
+                    <span class="zh-only">{orbit.zh}</span>
+                    <span class="en-only">{orbit.en}</span>
+                  </h3>
+                  <p>
+                    <span class="zh-only">{orbit.descZh}</span>
+                    <span class="en-only">{orbit.descEn}</span>
+                  </p>
+                  <span class="orbit-more" aria-hidden="true">
+                    <span class="zh-only">进入轨道</span>
+                    <span class="en-only">Enter orbit</span>
+                    <b>↗</b>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="container home-stage home-stage-bottom">
+        <section class="section" aria-labelledby="lab-title">
+          <div class="section-label" data-reveal>
+            <span class="numeral">03</span>
+            <h2 id="lab-title">
+              <span class="zh-only">正在运行的实验</span>
+              <span class="en-only">Work in progress</span>
+            </h2>
+            <a class="link" href={`${base}lab/`}>
+              {String(projects.length).padStart(2, '0')} LABS{' '}
+              <span class="arrow" aria-hidden="true">
+                ↗
+              </span>
+            </a>
+            <!-- Code-drawn astrolabe vernier dial -->
+            <svg class="marginal-art" viewBox="0 0 168 76" fill="none" aria-hidden="true">
+              <path d="M8 58 A 42 42 0 0 1 92 58" class="m-faint" />
+              <path d="M18 58 A 32 32 0 0 1 82 58" class="m-dash" />
+              <line x1="50" y1="58" x2="74" y2="25" class="m-wave" />
+              <circle cx="50" cy="58" r="2.5" class="m-dot" />
+              <circle cx="74" cy="25" r="2" class="m-dot" />
+              <line x1="0" y1="58" x2="156" y2="58" class="m-faint" />
+              <text x="0" y="71" class="m-mono">
+                BENCH // ACTIVE TELEMETRY
+              </text>
+            </svg>
+          </div>
+          <ul class="lab-rows">
+            {projects.slice(0, 4).map((project) => (
+              <li data-reveal>
+                <a
+                  class="lab-row"
+                  href={project.data.link ?? `${base}lab/`}
+                  target={project.data.link ? '_blank' : undefined}
+                  rel={project.data.link ? 'noopener' : undefined}
+                >
+                  <span>
+                    <strong>{project.data.title}</strong>
+                    <small>{project.data.category}</small>
+                  </span>
+                  <span class="status" data-status={project.data.status.toLowerCase()}>
+                    <i aria-hidden="true" />
+                    {project.data.status}
+                  </span>
+                  <span>
+                    <time datetime={project.data.started.toISOString()}>{project.data.started.getFullYear()}</time>{' '}
+                    <b aria-hidden="true">↗</b>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
   </main>
 </BaseLayout>
+
+<style>
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--sky-ink);
+    margin-bottom: 26px;
+    text-shadow: 0 1px 16px rgba(0, 0, 0, 0.65);
+  }
+
+  .pulse {
+    position: relative;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ff8a6b;
+  }
+
+  .pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: pulse 2.8s var(--ease-out) infinite;
+  }
+
+  @keyframes pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    to {
+      transform: scale(3.8);
+      opacity: 0;
+    }
+  }
+
+  .hero-title {
+    font-family: var(--font-editorial);
+    font-size: clamp(46px, 8.2vw, 106px);
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: 0.02em;
+    color: var(--sky-ink);
+    text-shadow: 0 4px 44px rgba(0, 0, 0, 0.5);
+  }
+
+  .hero-title strong {
+    font-weight: inherit;
+    color: #ff9a7e;
+  }
+
+  :global(html[data-lang='en']) .hero-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(46px, 7.6vw, 104px);
+    line-height: 1.01;
+    letter-spacing: -0.02em;
+  }
+
+  :global(html[data-lang='en']) .hero-title strong {
+    font-style: italic;
+  }
+
+  .hero-foot {
+    margin-top: clamp(28px, 4vw, 44px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px 48px;
+  }
+
+  .hero-lede {
+    max-width: 28em;
+    font-size: clamp(17px, 1.65vw, 20px);
+    line-height: 1.75;
+    color: var(--sky-ink-2);
+    text-shadow: 0 1px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 26px;
+  }
+
+  /* Luminous frosted-glass capsule instead of a heavy SaaS white pill */
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(243, 240, 234, 0.36);
+    background: rgba(243, 240, 234, 0.12);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    color: var(--sky-ink);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition:
+      transform var(--dur-2) var(--ease-out),
+      background-color var(--dur-2) ease,
+      border-color var(--dur-2) ease,
+      color var(--dur-2) ease,
+      box-shadow var(--dur-2) ease;
+  }
+
+  .hero-cta b {
+    font-weight: 400;
+    color: #ff9a7e;
+    transition:
+      transform var(--dur-2) var(--ease-out),
+      color var(--dur-2) ease;
+  }
+
+  .hero-cta:hover {
+    transform: translateY(-1px);
+    background: #f3f0ea;
+    border-color: #f3f0ea;
+    color: #14130f;
+    box-shadow: 0 12px 32px -10px rgba(243, 240, 234, 0.35);
+  }
+
+  .hero-cta:hover b {
+    color: #14130f;
+    transform: translateY(3px);
+  }
+
+  .hero-link {
+    color: var(--sky-ink);
+    font-size: 15px;
+  }
+
+  .hero-telemetry {
+    margin-top: clamp(36px, 6.5vh, 64px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--sky-ink-3);
+  }
+
+  .home-atlas {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .home-stage,
+  .section-band {
+    position: relative;
+    z-index: 1;
+  }
+
+  .home-stage-top {
+    padding-top: clamp(28px, 4vw, 48px);
+  }
+
+  .home-stage-top .section:first-child {
+    border-top: 0;
+  }
+
+  .home-stage-bottom {
+    padding-bottom: clamp(48px, 7vw, 88px);
+  }
+
+  .home-stage-bottom .section:first-child {
+    border-top: 0;
+  }
+
+  .notes-column {
+    min-width: 0;
+  }
+
+  /* Marginal code-painted astronomical figures in sticky left columns */
+  .marginal-art {
+    width: 168px;
+    height: auto;
+    margin-top: 22px;
+    color: var(--ink-3);
+  }
+
+  .m-faint {
+    stroke: var(--line-strong);
+    stroke-width: 0.85;
+  }
+
+  .m-dash {
+    stroke: var(--line-strong);
+    stroke-width: 0.85;
+    stroke-dasharray: 2 3;
+  }
+
+  .m-wave-back {
+    stroke: currentColor;
+    stroke-width: 0.8;
+    opacity: 0.35;
+  }
+
+  .m-wave {
+    stroke: var(--accent);
+    stroke-width: 1.25;
+    opacity: 0.82;
+  }
+
+  .m-dot {
+    fill: var(--accent);
+  }
+
+  .m-mono {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+    fill: var(--ink-3);
+    opacity: 0.72;
+  }
+
+  @media (max-width: 860px) {
+    .marginal-art {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-telemetry {
+      display: none;
+    }
+    .hero-foot {
+      gap: 24px;
+    }
+  }
+</style>
