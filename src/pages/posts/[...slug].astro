@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import Giscus from '../../components/Giscus.astro';
-import { readingTime } from '../../utils/reading-time';
+import { partitionTocHeadings, readingTime } from '../../utils/reading-time';
 import { postTransitionName } from '../../utils/transition';
 import { tagSlug, getTagCounts, hasTagPage } from '../../utils/tags';
 
@@ -57,9 +57,7 @@ const orderedPosts = (await getCollection('posts', ({ data }) => !data.draft)).s
 const postIndex = orderedPosts.findIndex((entry) => entry.id === post.id);
 const previousPost = orderedPosts[postIndex + 1];
 const nextPost = orderedPosts[postIndex - 1];
-const tocHeadings = headings.filter((heading) => heading.depth === 2);
-const chineseToc = tocHeadings.filter((heading) => /[\u3400-\u9fff]/.test(heading.text));
-const englishToc = tocHeadings.filter((heading) => !/[\u3400-\u9fff]/.test(heading.text));
+const { chineseToc, englishToc } = partitionTocHeadings(post.body ?? '', headings);
 ---
 
 <BaseLayout
@@ -94,8 +92,28 @@ const englishToc = tocHeadings.filter((heading) => !/[\u3400-\u9fff]/.test(headi
           </span>
         </span>
       </p>
-      <h1 style={`view-transition-name: ${postTransitionName(post.id)}`}>{post.data.title}</h1>
-      {post.data.subtitle && <p class="article-sub">{post.data.subtitle}</p>}
+      <h1 style={`view-transition-name: ${postTransitionName(post.id)}`}>
+        {post.data.titleEn ? (
+          <>
+            <span class="zh-only">{post.data.title}</span>
+            <span class="en-only">{post.data.titleEn}</span>
+          </>
+        ) : (
+          post.data.title
+        )}
+      </h1>
+      {(post.data.subtitle || post.data.subtitleEn) && (
+        <p class="article-sub">
+          {post.data.subtitleEn ? (
+            <>
+              <span class="zh-only">{post.data.subtitle}</span>
+              <span class="en-only">{post.data.subtitleEn}</span>
+            </>
+          ) : (
+            post.data.subtitle
+          )}
+        </p>
+      )}
       <div class="tag-list">
         {post.data.tags.map((tag) =>
           hasTagPage(tagCounts, tag) ? <a href={`${base}tags/${tagSlug(tag)}/`}>{tag}</a> : <span>{tag}</span>,
@@ -138,6 +156,22 @@ const englishToc = tocHeadings.filter((heading) => !/[\u3400-\u9fff]/.test(headi
     <div class="article-body">
       <article class="prose">
         <Content />
+        {zhEditionOnly && (
+          <div class="lang-en lang-switch-callout">
+            <span>Prefer reading the complete Chinese long-form essay directly?</span>
+            <button class="lang-switch-btn" type="button" data-set-language="zh">
+              Switch to Chinese edition ↗
+            </button>
+          </div>
+        )}
+        {enEditionOnly && (
+          <div class="lang-zh lang-switch-callout">
+            <span>本文目前仅有英文完整版，可一键切换阅读全文。</span>
+            <button class="lang-switch-btn" type="button" data-set-language="en">
+              切换至英文完整版 ↗
+            </button>
+          </div>
+        )}
       </article>
       <div class="article-foot">
         {(previousPost || nextPost) && (

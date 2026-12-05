@@ -1,18 +1,7 @@
 /*
- * Bruce Log — "Night Gallery" design system (v3).
+ * Bruce Log — "Night Gallery" design system (v4 · Editorial Cosmos).
  * Read DESIGN.md before changing tokens. One painting, then quiet paper.
- *
- * Interface typeface: MiSans (Xiaomi, https://hyperos.mi.com/font/).
- * Free for commercial use; this copy is subset to the characters the interface uses.
- * Regenerate with: npm run build:ui-font
  */
-@font-face {
-  font-family: "MiSans Subset";
-  src: url("../assets/fonts/misans-ui-subset.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
 
 /* ------------------------------------------------------------------ */
 /* 1. Tokens                                                           */
@@ -20,13 +9,14 @@
 
 :root {
   /* Type */
-  --font-cjk: "PingFang SC", "Hiragino Sans GB", "MiSans Subset", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
-  --font-serif-cjk: "Songti SC", "STSong", "Hiragino Mincho ProN", "Noto Serif CJK SC", "Source Han Serif SC", var(--font-cjk);
-  --font-ui: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "MiSans Subset", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-body: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, var(--font-serif-cjk);
-  /* Unified display & literary CJK serif stack; falls back safely without jagged bitmap SimSun. */
-  --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", var(--font-cjk);
-  --font-editorial: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", var(--font-serif-cjk);
+  --font-cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --font-serif-cjk: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Hiragino Mincho ProN", var(--font-cjk);
+  --font-ui: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", var(--font-cjk);
+  /* Balanced Latin + CJK serif for prose and Chinese display headings */
+  --font-body: "Iowan Old Style", "Charter", "Source Serif 4", Georgia, var(--font-serif-cjk);
+  --font-editorial: "Iowan Old Style", "Charter", "Source Serif 4", Georgia, var(--font-serif-cjk);
+  /* Instrument Serif reserved for pure English display titles, brand wordmark, and numerals */
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, var(--font-cjk);
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
   /* Layout */
@@ -34,7 +24,6 @@
   --gutter: clamp(20px, 5vw, 48px);
   --nav-h: 60px;
   --radius: 14px;
-  --scroll-p: 0;
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -52,16 +41,16 @@ html[data-theme="dark"] {
   --bg-sunken: #07080c;
   --bg-band: #0e1017;
   --ink: #ebe8e2;
-  --ink-2: #a8a59e;
-  --ink-3: #75726c;
+  --ink-2: #b4b0a8;
+  --ink-3: #8f8b83;
   --line: rgba(235, 232, 226, 0.09);
   --line-strong: rgba(235, 232, 226, 0.18);
   --accent: #ee7c5f;
   --accent-soft: rgba(238, 124, 95, 0.12);
-  --atlas-ink: rgba(235, 232, 226, 0.055);
-  --atlas-accent: rgba(238, 124, 95, 0.15);
-  --grain-opacity: 0.026;
-  --glass: rgba(10, 11, 15, 0.64);
+  --atlas-ink: rgba(235, 232, 226, 0.08);
+  --atlas-accent: rgba(238, 124, 95, 0.18);
+  --grain-opacity: 0.024;
+  --glass: rgba(10, 11, 15, 0.68);
   --glass-line: rgba(255, 255, 255, 0.08);
   --selection: rgba(238, 124, 95, 0.3);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px -16px rgba(0, 0, 0, 0.6);
@@ -75,16 +64,16 @@ html[data-theme="light"] {
   --bg-sunken: #ebe6dc;
   --bg-band: #eae4d8;
   --ink: #1a1916;
-  --ink-2: #55514a;
-  --ink-3: #837e74;
+  --ink-2: #4f4b44;
+  --ink-3: #656158;
   --line: rgba(26, 25, 22, 0.11);
   --line-strong: rgba(26, 25, 22, 0.22);
   --accent: #b5462b;
   --accent-soft: rgba(181, 70, 43, 0.09);
-  --atlas-ink: rgba(26, 25, 22, 0.08);
-  --atlas-accent: rgba(181, 70, 43, 0.17);
-  --grain-opacity: 0.038;
-  --glass: rgba(244, 241, 234, 0.78);
+  --atlas-ink: rgba(26, 25, 22, 0.085);
+  --atlas-accent: rgba(181, 70, 43, 0.18);
+  --grain-opacity: 0.022;
+  --glass: rgba(244, 241, 234, 0.8);
   --glass-line: rgba(26, 25, 22, 0.09);
   --selection: rgba(181, 70, 43, 0.18);
   --shadow: 0 1px 2px rgba(26, 25, 22, 0.05), 0 16px 40px -14px rgba(26, 25, 22, 0.16);
@@ -138,19 +127,15 @@ html[data-theme="light"] body {
     radial-gradient(75% 55% at 10% 78%, rgba(26, 25, 22, 0.032), transparent 70%);
 }
 
-/* Pre-tiled cotton rag / analog darkroom grain — rasterized once, zero scroll repaint cost. */
+/* Pre-baked static grayscale paper grain — zero SVG filter or mix-blend-mode repaint cost. */
 .paper-grain {
   position: fixed;
   inset: 0;
   z-index: 45;
   pointer-events: none;
   opacity: var(--grain-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-}
-
-html[data-theme="light"] .paper-grain {
-  mix-blend-mode: multiply;
+  background-image: url("../assets/grain.png");
+  background-size: 96px 96px;
 }
 
 body > main {
@@ -262,6 +247,20 @@ html[data-lang="en"] .lang-zh {
 }
 html[data-lang="en"] .lang-en {
   display: revert;
+}
+
+/* Theme-matched artwork pairs (e.g., monograph SVG diagrams) */
+.theme-dark-only {
+  display: block;
+}
+.theme-light-only {
+  display: none;
+}
+html[data-theme="light"] .theme-dark-only {
+  display: none;
+}
+html[data-theme="light"] .theme-light-only {
+  display: block;
 }
 
 /* ------------------------------------------------------------------ */
@@ -505,9 +504,9 @@ html[data-hero][data-theme="light"]:not(.is-scrolled):not(.menu-open) .site-nav 
 }
 
 .nav-btn {
-  height: 36px;
-  min-width: 36px;
-  padding: 0 10px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0 11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -515,7 +514,7 @@ html[data-hero][data-theme="light"]:not(.is-scrolled):not(.menu-open) .site-nav 
   border-radius: 999px;
   font-size: 13px;
   line-height: 1;
-  opacity: 0.78;
+  opacity: 0.82;
   transition: opacity var(--dur-1) ease, background-color var(--dur-1) ease;
 }
 
@@ -620,6 +619,11 @@ html.menu-open .nav-sheet {
   .menu-btn {
     display: inline-flex;
   }
+  .nav-btn {
+    height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+  }
   .brand {
     font-size: 22px;
   }
@@ -662,19 +666,6 @@ html[data-lang="en"] .page-title {
 .page-title strong {
   font-weight: inherit;
   color: var(--accent);
-}
-
-html[data-lang="zh"] :is(.page-title, .hero-title, .lost-title) strong {
-  display: inline-block;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 9.5 Q60 2 118 8.5' fill='none' stroke='%23ee7c5f' stroke-width='1.8' stroke-linecap='round' stroke-opacity='0.72'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-size: 100% 0.14em;
-  background-position: 0 98%;
-  padding-bottom: 0.04em;
-}
-
-html[data-theme="light"][data-lang="zh"] :is(.page-title) strong {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 9.5 Q60 2 118 8.5' fill='none' stroke='%23b5462b' stroke-width='1.8' stroke-linecap='round' stroke-opacity='0.72'/%3E%3C/svg%3E");
 }
 
 html[data-lang="en"] .page-title strong {
@@ -916,18 +907,14 @@ html[data-lang="en"] .page-title strong {
 /* 7. Orbit columns (home + start)                                     */
 /* ------------------------------------------------------------------ */
 
-/* Full-bleed tonal gallery band to break up flat vertical background */
+/* Full-bleed tonal gallery band to break up vertical rhythm cleanly */
 .section-band {
   position: relative;
   background-color: var(--bg-band);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background-image:
-    radial-gradient(65% 80% at 72% 45%, var(--accent-soft), transparent 72%),
-    linear-gradient(90deg, transparent 0%, var(--atlas-ink) 50%, transparent 100%);
-  background-size: 100% 100%, 100% 1px;
+  background-image: radial-gradient(65% 85% at 72% 45%, var(--accent-soft), transparent 72%);
   background-repeat: no-repeat;
-  background-position: center, center 50%;
 }
 
 .section-band .section {
@@ -949,10 +936,6 @@ html[data-lang="en"] .page-title strong {
   row-gap: 10px;
   padding: 34px 28px 30px;
   min-height: 348px;
-  background-image:
-    radial-gradient(circle at 22% 24%, var(--accent-soft), transparent 58%);
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
   transition: background-color var(--dur-2) ease;
 }
 
@@ -1434,34 +1417,6 @@ a.lab-row:hover b {
   top: calc(var(--nav-h) + 40px);
 }
 
-.about-planet {
-  position: relative;
-  aspect-ratio: 1;
-  width: min(100%, 320px);
-  border-radius: 50%;
-  overflow: hidden;
-  background: #05060a url("/assets/backgrounds/artemis-ii-starfield-1280.webp") center / 220% auto;
-  box-shadow: inset -30px -40px 80px rgba(0, 0, 0, 0.75), inset 10px 14px 40px rgba(255, 255, 255, 0.06), var(--shadow);
-  animation: planet-turn 120s linear infinite;
-}
-
-@keyframes planet-turn {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 100% 50%;
-  }
-}
-
-.about-planet::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.16), transparent 46%);
-}
-
 .about-caption {
   margin-top: 20px;
   font-size: 13px;
@@ -1485,10 +1440,6 @@ a.lab-row:hover b {
     display: flex;
     align-items: center;
     gap: 20px;
-  }
-  .about-planet {
-    width: 96px;
-    flex: none;
   }
   .about-caption {
     margin: 0;
@@ -1618,11 +1569,11 @@ a.lab-row:hover b {
   padding-top: clamp(40px, 6vw, 72px);
   padding-bottom: 120px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
+  grid-template-columns: minmax(0, 1fr) 236px;
   grid-template-areas:
     "head head"
     "body toc";
-  column-gap: clamp(40px, 6vw, 88px);
+  column-gap: clamp(40px, 6vw, 84px);
 }
 
 .article-head {
@@ -1661,7 +1612,7 @@ a.lab-row:hover b {
 }
 
 html[data-lang="zh"] :is(.page-title, .post-title, .article-head h1) {
-  text-wrap: pretty;
+  text-wrap: wrap;
 }
 
 .article-sub {
@@ -1720,7 +1671,10 @@ html[data-lang="zh"] :is(.page-title, .post-title, .article-head h1) {
 }
 
 .toc-body a {
-  display: block;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   padding: 6px 0 6px 16px;
   font-size: 13px;
   line-height: 1.5;
@@ -1893,11 +1847,47 @@ html[data-lang="en"] .prose,
 
 .prose h2 {
   margin-top: 2.8em;
-  margin-bottom: -0.2em;
+  margin-bottom: 0.1em;
   font-size: clamp(21px, 2.2vw, 25px);
   font-weight: 650;
   line-height: 1.42;
   letter-spacing: -0.01em;
+}
+
+.lang-switch-callout {
+  margin-top: 1.8em;
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg-raised);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.lang-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--dur-1) ease, color var(--dur-1) ease;
+}
+
+.lang-switch-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
 }
 
 .prose > div > h2:first-child,
@@ -2154,8 +2144,8 @@ html[data-theme="light"] .astro-code span {
   right: max(16px, min(40px, calc((100vw - var(--page)) / 2 - 52px)));
   bottom: max(24px, env(safe-area-inset-bottom));
   z-index: 40;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -2165,15 +2155,28 @@ html[data-theme="light"] .astro-code span {
   backdrop-filter: blur(16px);
   color: var(--ink-2);
   opacity: 0;
+  visibility: hidden;
   transform: translateY(12px);
   pointer-events: none;
-  transition: opacity var(--dur-2) ease, transform var(--dur-2) var(--ease-out), color var(--dur-1) ease, border-color var(--dur-1) ease;
+  transition:
+    opacity var(--dur-2) ease,
+    transform var(--dur-2) var(--ease-out),
+    visibility 0s linear var(--dur-2),
+    color var(--dur-1) ease,
+    border-color var(--dur-1) ease;
 }
 
 .to-top.is-visible {
   opacity: 1;
+  visibility: visible;
   transform: none;
   pointer-events: auto;
+  transition:
+    opacity var(--dur-2) ease,
+    transform var(--dur-2) var(--ease-out),
+    visibility 0s,
+    color var(--dur-1) ease,
+    border-color var(--dur-1) ease;
 }
 
 .to-top:hover {
@@ -2184,7 +2187,13 @@ html[data-theme="light"] .astro-code span {
 @media (max-width: 1260px) {
   .to-top {
     right: max(16px, env(safe-area-inset-right));
-    bottom: max(68px, env(safe-area-inset-bottom));
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 760px) {
+  .site-footer {
+    padding-bottom: max(84px, calc(64px + env(safe-area-inset-bottom)));
   }
 }
 

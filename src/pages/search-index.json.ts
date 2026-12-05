@@ -14,7 +14,14 @@ export async function GET() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
   const index = posts.map((post) => ({
     id: post.id,
-    text: [post.data.title, post.data.subtitle, ...post.data.tags, stripMarkup(post.body ?? '')]
+    text: [
+      post.data.title,
+      post.data.titleEn,
+      post.data.subtitle,
+      post.data.subtitleEn,
+      ...post.data.tags,
+      stripMarkup(post.body ?? ''),
+    ]
       .filter(Boolean)
       .join(' ')
       .replace(/\s+/g, ' ')

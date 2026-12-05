@@ -1,67 +1,13 @@
 import { getCollection } from 'astro:content';
-
-const escapeXml = (value: string) =>
-  value.replace(
-    /[<>&'\"]/g,
-    (character) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[character] || character,
-  );
-
-const isWide = (character: string) => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}　-〿＀-｠]/u.test(character);
-const LATIN_WIDTH = 0.55;
-const KEEP_WITH_PREVIOUS = '，。、：；！？）」』】》〉·—…';
-
-type Token = { text: string; width: number; wide: boolean };
-
-const tokenize = (value: string) => {
-  const tokens: Token[] = [];
-  let latin = '';
-  const flushLatin = () => {
-    if (!latin) return;
-    tokens.push({ text: latin, width: latin.length * LATIN_WIDTH, wide: false });
-    latin = '';
-  };
-  for (const character of value) {
-    if (isWide(character)) {
-      flushLatin();
-      tokens.push({ text: character, width: 1, wide: true });
-    } else if (character === ' ') {
-      flushLatin();
-    } else {
-      latin += character;
-    }
-  }
-  flushLatin();
-  return tokens;
-};
-
-const wrapText = (value: string, lineLength: number) => {
-  const lines: string[] = [];
-  let line = '';
-  let width = 0;
-  let endsLatin = false;
-  for (const token of tokenize(value)) {
-    const gap = line && !token.wide && endsLatin ? 1 : 0;
-    const added = token.width + gap * LATIN_WIDTH;
-    if (line && width + added > lineLength && !KEEP_WITH_PREVIOUS.includes(token.text)) {
-      lines.push(line);
-      line = token.text;
-      width = token.width;
-    } else {
-      line += (gap ? ' ' : '') + token.text;
-      width += added;
-    }
-    endsLatin = !token.wide;
-  }
-  if (line) lines.push(line);
-  return lines;
-};
-
-const truncateLines = (lines: string[], maxLines: number) => {
-  if (lines.length <= maxLines) return lines;
-  const kept = lines.slice(0, maxLines);
-  kept[maxLines - 1] = `${kept[maxLines - 1]}…`;
-  return kept;
-};
+import {
+  escapeXml,
+  OG_MONO_STACK,
+  OG_SANS_STACK,
+  OG_SERIF_STACK,
+  renderOgGalaxy,
+  truncateLines,
+  wrapText,
+} from '../../utils/og-art';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
@@ -71,21 +17,45 @@ export async function getStaticPaths() {
       title: post.data.title,
       subtitle: post.data.subtitle || '',
       date: post.data.date.getUTCFullYear(),
+      tag: post.data.tags[0] || 'FIELD NOTE',
     },
   }));
 }
 
-export function GET({ props }: { props: { title: string; subtitle: string; date: number } }) {
-  const titleLines = wrapText(props.title, 18).map(escapeXml);
-  const multiLineTitle = titleLines.length > 1;
+export function GET({ props }: { props: { title: string; subtitle: string; date: number; tag: string } }) {
+  const titleLines = truncateLines(wrapText(props.title, 12.2), 3).map(escapeXml);
+  const titleSize = titleLines.length === 1 ? 56 : titleLines.length === 2 ? 48 : 42;
+  const titleLineHeight = Math.round(titleSize * 1.34);
+  const titleStartY = titleLines.length === 3 ? 214 : titleLines.length === 2 ? 236 : 272;
+
   const titleMarkup = titleLines
-    .map((line, index) => `<tspan x="66" dy="${index === 0 ? 0 : 70}">${line}</tspan>`)
+    .map((line, index) => `<tspan x="72" dy="${index === 0 ? 0 : titleLineHeight}">${line}</tspan>`)
     .join('');
-  const subtitleLines = truncateLines(wrapText(props.subtitle, 36), 3).map(escapeXml);
+
+  const subtitleLines = truncateLines(wrapText(props.subtitle, 24), 3).map(escapeXml);
+  const subtitleStartY = titleStartY + (titleLines.length - 1) * titleLineHeight + 66;
   const subtitleMarkup = subtitleLines
-    .map((line, index) => `<tspan x="66" dy="${index === 0 ? 0 : 36}">${line}</tspan>`)
+    .map((line, index) => `<tspan x="72" dy="${index === 0 ? 0 : 36}">${line}</tspan>`)
     .join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#050505"/><path d="M0 82H1200M0 548H1200M785 0V630" stroke="#fff" stroke-opacity=".15"/><circle cx="923" cy="270" r="192" fill="#8e83e8" opacity=".15"/><ellipse cx="923" cy="270" rx="242" ry="92" fill="none" stroke="#b6faff" stroke-opacity=".65" stroke-width="2" transform="rotate(-27 923 270)"/><ellipse cx="923" cy="270" rx="175" ry="67" fill="none" stroke="#ff2d20" stroke-opacity=".7" stroke-width="2" transform="rotate(39 923 270)"/><circle cx="923" cy="270" r="78" fill="#111323" stroke="#b6faff" stroke-opacity=".6"/><text x="891" y="301" fill="#f4f4f0" font-family="Georgia, serif" font-size="104">✦</text><path d="M64 486H1136" stroke="#ff2d20" stroke-width="3"/><text x="66" y="110" fill="#ff2d20" font-family="monospace" font-size="23" letter-spacing="4">BRUCE.LOG / ${props.date}</text><text x="66" y="${multiLineTitle ? 250 : 294}" fill="#f4f4f0" font-family="Georgia, serif" font-size="${multiLineTitle ? 56 : 64}" font-weight="500">${titleMarkup}</text><text x="66" y="${multiLineTitle ? 392 : 358}" fill="#a5a5a0" font-family="Arial, sans-serif" font-size="25">${subtitleMarkup}</text><text x="66" y="535" fill="#f4f4f0" font-family="monospace" font-size="20">COSMIC NOTE</text></svg>`;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <rect width="1200" height="630" fill="#0a0b0f"/>
+    <rect x="24" y="24" width="1152" height="582" rx="10" fill="none" stroke="#ebe8e2" stroke-opacity="0.11" stroke-width="1"/>
+    <line x1="72" y1="112" x2="696" y2="112" stroke="#ebe8e2" stroke-opacity="0.11" stroke-width="1"/>
+    <line x1="72" y1="518" x2="696" y2="518" stroke="#ebe8e2" stroke-opacity="0.11" stroke-width="1"/>
+    <line x1="736" y1="24" x2="736" y2="606" stroke="#ebe8e2" stroke-opacity="0.08" stroke-width="1"/>
+    ${renderOgGalaxy(20260711)}
+    <circle cx="78" cy="84" r="4" fill="#ee7c5f"/>
+    <text x="94" y="90" fill="#ee7c5f" font-family="${OG_MONO_STACK}" font-size="16" letter-spacing="2.6">BRUCE LOG · ${props.date}</text>
+    <text x="72" y="${titleStartY}" fill="#ebe8e2" font-family="${OG_SERIF_STACK}" font-size="${titleSize}" font-weight="600">${titleMarkup}</text>
+    ${
+      subtitleLines.length
+        ? `<text x="72" y="${subtitleStartY}" fill="#a8a59e" font-family="${OG_SANS_STACK}" font-size="22">${subtitleMarkup}</text>`
+        : ''
+    }
+    <text x="72" y="556" fill="#9a968e" font-family="${OG_MONO_STACK}" font-size="15" letter-spacing="2">NIGHT GALLERY / ${escapeXml(props.tag.toUpperCase())}</text>
+  </svg>`;
+
   return new Response(svg, {
     headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=31536000, immutable' },
   });

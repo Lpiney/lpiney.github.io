@@ -14,6 +14,7 @@ if (featured.length < 1) {
     `Start page needs at least 1 featured post, found none. Available: ${posts.map((post) => post.id).join(', ') || 'no published posts'}`,
   );
 }
+const spacePost = posts.find((post) => post.data.tags.some((t) => ['Space', 'SpaceX'].includes(t))) ?? featured[0];
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 ---
 
@@ -24,7 +25,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   <Nav active="start" />
   <main class="container page" id="main-content">
     <header class="page-head">
-      <p class="eyebrow fade-in">00 / START HERE</p>
+      <p class="eyebrow fade-in">01 / START HERE</p>
       <h1 class="page-title">
         <span class="zh-only">
           <span class="rise">
@@ -133,13 +134,15 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
             <span class="zh-only">关于航天、成长，以及把边界变成问题的方式。</span>
             <span class="en-only">Spaceflight, growth, and the habit of turning limits into questions.</span>
           </p>
-          <a class="link" href={`${base}posts/2026-07-11-spacex-cosmic-archive/`}>
-            <span class="zh-only">阅读 SpaceX 长文</span>
-            <span class="en-only">Read the SpaceX essay</span>
-            <span class="arrow" aria-hidden="true">
-              ↗
-            </span>
-          </a>
+          {spacePost && (
+            <a class="link" href={`${base}posts/${spacePost.id}/`}>
+              <span class="zh-only">阅读最新长文</span>
+              <span class="en-only">Read the lead essay</span>
+              <span class="arrow" aria-hidden="true">
+                ↗
+              </span>
+            </a>
+          )}
         </div>
       </article>
       <article class="column-note" id="ai" data-reveal>
@@ -152,11 +155,19 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         </div>
         <div>
           <p>
-            <span class="zh-only">从模型幻觉出发，记录人和自己造的工具如何更诚实地协作。</span>
+            <span class="zh-only">从模型幻觉、自动化工作流到视觉检测，记录人和工具如何更诚实地协作。</span>
             <span class="en-only">
-              Starting with model hallucinations: how people and the tools they build can collaborate more honestly.
+              From hallucinations and workflow automation to vision models: how people and tools collaborate more
+              honestly.
             </span>
           </p>
+          <a class="link" href={`${base}lab/`}>
+            <span class="zh-only">查看实验室项目</span>
+            <span class="en-only">Explore Lab projects</span>
+            <span class="arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
         </div>
       </article>
       <article class="column-note" id="play" data-reveal>
@@ -169,9 +180,16 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         </div>
         <div>
           <p>
-            <span class="zh-only">动画、漫画、小说与游戏都会在这里留下记录。</span>
-            <span class="en-only">Animation, comics, novels, and games belong here.</span>
+            <span class="zh-only">动画、漫画、小说与独立游戏都会在这里留下记录，新篇整理中。</span>
+            <span class="en-only">Animation, comics, novels, and indie games live here — new essays in progress.</span>
           </p>
+          <a class="link" href={`${base}lab/`}>
+            <span class="zh-only">先看看游戏 AI 实验</span>
+            <span class="en-only">See game AI experiments</span>
+            <span class="arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
         </div>
       </article>
     </section>

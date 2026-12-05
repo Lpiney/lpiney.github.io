@@ -16,7 +16,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 const origin = Astro.site ?? Astro.url.origin;
 const archiveUrl = new URL(`${base}archive/`, origin).href;
 const leadPost = posts[0];
-const showSpaceXPlate = leadPost?.id === '2026-07-11-spacex-cosmic-archive';
+const showOrbitalPlate = leadPost?.data.plate === 'orbital';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -67,8 +67,8 @@ const orbits = [
     <SkyHero>
       <div class="hero-kicker fade-in" style="--d: 180ms">
         <span class="pulse" aria-hidden="true"></span>
-        <span class="zh-only">任务控制中心 · 在线</span>
-        <span class="en-only">Mission control · online</span>
+        <span class="zh-only">夜色画廊 · 个人观察档案</span>
+        <span class="en-only">Night gallery · personal field notes</span>
       </div>
       <h1 class="hero-title">
         <span class="zh-only">
@@ -118,11 +118,6 @@ const orbits = [
           </a>
         </div>
       </div>
-      <p class="hero-telemetry fade-in" style="--d: 680ms" aria-hidden="true">
-        <span>MISSION 01 / ONGOING</span>
-        <span>STATUS: CURIOUS</span>
-        <span>SINCE 2024.05</span>
-      </p>
     </SkyHero>
 
     <div class="home-atlas">
@@ -136,26 +131,16 @@ const orbits = [
               <span class="zh-only">最新信号</span>
               <span class="en-only">Latest signals</span>
             </h2>
+            <p>
+              <span class="zh-only">长文观察、工程拆解与持续更新的记录。</span>
+              <span class="en-only">Long-form essays, engineering breakdowns, and ongoing field notes.</span>
+            </p>
             <a class="link" href={`${base}archive/`}>
               {String(posts.length).padStart(2, '0')} NOTES{' '}
               <span class="arrow" aria-hidden="true">
                 ↗
               </span>
             </a>
-            <!-- Code-drawn pulsar signal interferogram -->
-            <svg class="marginal-art" viewBox="0 0 168 64" fill="none" aria-hidden="true">
-              <line x1="0" y1="50" x2="164" y2="50" class="m-faint" />
-              <path class="m-wave-back" d="M0 36 Q24 36 42 28 T84 18 T126 32 T164 36" />
-              <path
-                class="m-wave"
-                d="M0 44 C26 44, 44 42, 58 26 C68 14, 76 8, 84 8 C92 8, 100 14, 110 26 C124 42, 142 44, 164 44"
-              />
-              <circle cx="84" cy="8" r="2.4" class="m-dot" />
-              <line x1="84" y1="12" x2="84" y2="50" class="m-dash" />
-              <text x="0" y="61" class="m-mono">
-                SIGNAL // 1420.4 MHz
-              </text>
-            </svg>
           </div>
           <div class="notes-column">
             <div class="post-rows">
@@ -163,7 +148,7 @@ const orbits = [
                 <PostCard {post} />
               ))}
             </div>
-            {showSpaceXPlate && leadPost && <OrbitalPlate href={`${base}posts/${leadPost.id}/`} />}
+            {showOrbitalPlate && leadPost && <OrbitalPlate href={`${base}posts/${leadPost.id}/`} />}
           </div>
         </section>
       </div>
@@ -178,8 +163,8 @@ const orbits = [
                 <span class="en-only">Three expanding orbits</span>
               </h2>
               <p>
-                <span class="zh-only">宇宙、AI、次元档案：从这里选择一条线索，进入完整的个人档案。</span>
-                <span class="en-only">Space, AI, and fiction: choose a thread into the whole personal archive.</span>
+                <span class="zh-only">宇宙、科技与次元档案：选择一条线索，进入完整的个人档案。</span>
+                <span class="en-only">Space, tech, and fiction: choose a thread into the whole personal archive.</span>
               </p>
               <a class="link" href={`${base}start/`}>
                 <span class="zh-only">从这里开始</span>
@@ -222,24 +207,16 @@ const orbits = [
               <span class="zh-only">正在运行的实验</span>
               <span class="en-only">Work in progress</span>
             </h2>
+            <p>
+              <span class="zh-only">工具、视觉检测、象棋对弈与数据分析实验。</span>
+              <span class="en-only">Tools, vision models, chess agents, and data analysis experiments.</span>
+            </p>
             <a class="link" href={`${base}lab/`}>
               {String(projects.length).padStart(2, '0')} LABS{' '}
               <span class="arrow" aria-hidden="true">
                 ↗
               </span>
             </a>
-            <!-- Code-drawn astrolabe vernier dial -->
-            <svg class="marginal-art" viewBox="0 0 168 76" fill="none" aria-hidden="true">
-              <path d="M8 58 A 42 42 0 0 1 92 58" class="m-faint" />
-              <path d="M18 58 A 32 32 0 0 1 82 58" class="m-dash" />
-              <line x1="50" y1="58" x2="74" y2="25" class="m-wave" />
-              <circle cx="50" cy="58" r="2.5" class="m-dot" />
-              <circle cx="74" cy="25" r="2" class="m-dot" />
-              <line x1="0" y1="58" x2="156" y2="58" class="m-faint" />
-              <text x="0" y="71" class="m-mono">
-                BENCH // ACTIVE TELEMETRY
-              </text>
-            </svg>
           </div>
           <ul class="lab-rows">
             {projects.slice(0, 4).map((project) => (
@@ -280,8 +257,8 @@ const orbits = [
     font-size: 13px;
     letter-spacing: 0.08em;
     color: var(--sky-ink);
-    margin-bottom: 26px;
-    text-shadow: 0 1px 16px rgba(0, 0, 0, 0.65);
+    margin-bottom: 24px;
+    text-shadow: 0 1px 16px rgba(0, 0, 0, 0.6);
   }
 
   .pulse {
@@ -289,7 +266,7 @@ const orbits = [
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #ff8a6b;
+    background: #ee7c5f;
   }
 
   .pulse::after {
@@ -314,17 +291,17 @@ const orbits = [
 
   .hero-title {
     font-family: var(--font-editorial);
-    font-size: clamp(46px, 8.2vw, 106px);
+    font-size: clamp(44px, 7.8vw, 100px);
     font-weight: 500;
-    line-height: 1.16;
+    line-height: 1.18;
     letter-spacing: 0.02em;
     color: var(--sky-ink);
-    text-shadow: 0 4px 44px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 4px 40px rgba(0, 0, 0, 0.48);
   }
 
   .hero-title strong {
     font-weight: inherit;
-    color: #ff9a7e;
+    color: #ee7c5f;
   }
 
   :global(html[data-lang='en']) .hero-title {
@@ -363,7 +340,6 @@ const orbits = [
     gap: 14px 26px;
   }
 
-  /* Luminous frosted-glass capsule instead of a heavy SaaS white pill */
   .hero-cta {
     display: inline-flex;
     align-items: center;
@@ -389,7 +365,7 @@ const orbits = [
 
   .hero-cta b {
     font-weight: 400;
-    color: #ff9a7e;
+    color: #ee7c5f;
     transition:
       transform var(--dur-2) var(--ease-out),
       color var(--dur-2) ease;
@@ -411,17 +387,6 @@ const orbits = [
   .hero-link {
     color: var(--sky-ink);
     font-size: 15px;
-  }
-
-  .hero-telemetry {
-    margin-top: clamp(36px, 6.5vh, 64px);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 28px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    color: var(--sky-ink-3);
   }
 
   .home-atlas {
@@ -455,59 +420,7 @@ const orbits = [
     min-width: 0;
   }
 
-  /* Marginal code-painted astronomical figures in sticky left columns */
-  .marginal-art {
-    width: 168px;
-    height: auto;
-    margin-top: 22px;
-    color: var(--ink-3);
-  }
-
-  .m-faint {
-    stroke: var(--line-strong);
-    stroke-width: 0.85;
-  }
-
-  .m-dash {
-    stroke: var(--line-strong);
-    stroke-width: 0.85;
-    stroke-dasharray: 2 3;
-  }
-
-  .m-wave-back {
-    stroke: currentColor;
-    stroke-width: 0.8;
-    opacity: 0.35;
-  }
-
-  .m-wave {
-    stroke: var(--accent);
-    stroke-width: 1.25;
-    opacity: 0.82;
-  }
-
-  .m-dot {
-    fill: var(--accent);
-  }
-
-  .m-mono {
-    font-family: var(--font-mono);
-    font-size: 8.5px;
-    letter-spacing: 0.12em;
-    fill: var(--ink-3);
-    opacity: 0.72;
-  }
-
-  @media (max-width: 860px) {
-    .marginal-art {
-      display: none;
-    }
-  }
-
   @media (max-width: 640px) {
-    .hero-telemetry {
-      display: none;
-    }
     .hero-foot {
       gap: 24px;
     }

@@ -2,12 +2,12 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
-import { countHan } from '../utils/reading-time';
+import { countProseHan } from '../utils/reading-time';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const hanTotal = posts.reduce((total, post) => total + countHan(post.body ?? ''), 0);
+const hanTotal = posts.reduce((total, post) => total + countProseHan(post.body ?? ''), 0);
 const tagCounts = [
   ...posts
     .flatMap((post) => post.data.tags)

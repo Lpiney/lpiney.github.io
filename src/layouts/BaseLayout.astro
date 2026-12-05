@@ -14,10 +14,11 @@ interface Props {
   hero?: boolean;
 }
 
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const {
   title = 'Bruce // Field Notes',
   description = 'Robotics, independent games, and curious technology.',
-  image = '/og/default.png',
+  image = `${base}og/default.png`,
   article,
   jsonLd,
   footer,
@@ -25,6 +26,8 @@ const {
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
 const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
+const faviconHref =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0b0f'/%3E%3Cpath d='M32 10 C34 25 39 30 54 32 C39 34 34 39 32 54 C30 39 25 34 10 32 C25 30 30 25 32 10 Z' fill='%23ee7c5f'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%230a0b0f'/%3E%3C/svg%3E";
 ---
 
 <!doctype html>
@@ -52,6 +55,17 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
           ?.setAttribute('content', theme === 'light' ? '#f4f1ea' : '#0a0b0f');
       })();
     </script>
+    {hero && (
+      <link
+        rel="preload"
+        as="image"
+        type="image/webp"
+        href={`${base}assets/backgrounds/claude-galaxy-860.webp`}
+        imagesrcset={`${base}assets/backgrounds/claude-galaxy-860.webp 860w, ${base}assets/backgrounds/claude-galaxy-1376.webp 1376w`}
+        imagesizes="100vw"
+        fetchpriority="high"
+      />
+    )}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
@@ -65,13 +79,10 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
     {article && <meta property="article:published_time" content={article.publishedTime} />}
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✦%3C/text%3E%3C/svg%3E"
-    />
-    <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL}apple-touch-icon.png`} />
-    <link rel="manifest" href={`${import.meta.env.BASE_URL}site.webmanifest`} />
-    <link rel="alternate" type="application/rss+xml" title="Bruce Log" href={`${import.meta.env.BASE_URL}rss.xml`} />
+    <link rel="icon" type="image/svg+xml" href={faviconHref} />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <link rel="manifest" href={`${base}site.webmanifest`} />
+    <link rel="alternate" type="application/rss+xml" title="Bruce Log" href={`${base}rss.xml`} />
     <title>{title}</title>
     {jsonLd && (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
@@ -100,20 +111,34 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
         const root = document.documentElement;
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         const labels = {
-          zh: { top: '返回顶部', theme: '切换深浅主题', menu: '展开导航菜单' },
-          en: { top: 'Back to top', theme: 'Toggle color theme', menu: 'Toggle navigation menu' },
+          zh: {
+            top: '返回顶部',
+            theme: '切换深浅主题',
+            menu: '展开导航菜单',
+            copy: '复制',
+            copied: '已复制 ✓',
+            copyFailed: '复制失败',
+          },
+          en: {
+            top: 'Back to top',
+            theme: 'Toggle color theme',
+            menu: 'Toggle navigation menu',
+            copy: 'Copy',
+            copied: 'Copied ✓',
+            copyFailed: 'Copy failed',
+          },
         };
+        const currentLang = () => (root.dataset.lang === 'en' ? 'en' : 'zh');
         const setLabel = (selector, text) =>
           document.querySelectorAll(selector).forEach((el) => el.setAttribute('aria-label', text));
 
-        /* Theme ------------------------------------------------------- */
-        const syncGiscus = (theme) => {
+        /* Giscus sync ------------------------------------------------- */
+        const syncGiscus = (config) => {
           const frame = document.querySelector('iframe.giscus-frame');
-          frame?.contentWindow?.postMessage(
-            { giscus: { setConfig: { theme: theme === 'light' ? 'light' : 'transparent_dark' } } },
-            'https://giscus.app',
-          );
+          frame?.contentWindow?.postMessage({ giscus: { setConfig: config } }, 'https://giscus.app');
         };
+
+        /* Theme ------------------------------------------------------- */
         const applyTheme = (theme, persist) => {
           root.dataset.theme = theme;
           document
@@ -124,7 +149,7 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
               localStorage.setItem('bruce-theme', theme);
             } catch {}
           }
-          syncGiscus(theme);
+          syncGiscus({ theme: theme === 'light' ? 'light' : 'transparent_dark' });
         };
         document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
           button.addEventListener('click', () => {
@@ -157,19 +182,30 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
           setLabel('[data-to-top]', labels[lang].top);
           setLabel('[data-theme-toggle]', labels[lang].theme);
           setLabel('[data-menu-toggle]', labels[lang].menu);
+          document.querySelectorAll('.code-copy:not(.is-copied)').forEach((btn) => {
+            btn.textContent = labels[lang].copy;
+          });
+          syncGiscus({ lang: lang === 'en' ? 'en' : 'zh-CN' });
           requestAnimationFrame(() => onLanguage());
         };
-        setLanguage(root.dataset.lang === 'en' ? 'en' : 'zh');
+        const switchLanguage = (next) => {
+          if (next === currentLang()) return;
+          if (reduceMotion.matches || typeof document.startViewTransition !== 'function') {
+            setLanguage(next);
+            return;
+          }
+          root.dataset.vt = 'lang';
+          const transition = document.startViewTransition(() => setLanguage(next));
+          transition.finished.finally(() => delete root.dataset.vt).catch(() => {});
+        };
+        setLanguage(currentLang());
         document.querySelectorAll('[data-language-toggle]').forEach((button) => {
+          button.addEventListener('click', () => switchLanguage(currentLang() === 'zh' ? 'en' : 'zh'));
+        });
+        document.querySelectorAll('[data-set-language]').forEach((button) => {
           button.addEventListener('click', () => {
-            const next = root.dataset.lang === 'zh' ? 'en' : 'zh';
-            if (reduceMotion.matches || typeof document.startViewTransition !== 'function') {
-              setLanguage(next);
-              return;
-            }
-            root.dataset.vt = 'lang';
-            const transition = document.startViewTransition(() => setLanguage(next));
-            transition.finished.finally(() => delete root.dataset.vt).catch(() => {});
+            const target = button.getAttribute('data-set-language');
+            if (target === 'zh' || target === 'en') switchLanguage(target);
           });
         });
 
@@ -195,20 +231,27 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
           if (event.matches) setMenu(false);
         });
 
-        /* Scroll state ------------------------------------------------ */
+        /* Scroll state (scoped backdrop parallax — never mutates <html>) */
         const progress = document.querySelector('[data-progress]');
         const toTop = document.querySelector('[data-to-top]');
+        const backdrop = document.querySelector('[data-celestial-backdrop]');
         let scrollTicking = false;
         const onScroll = () => {
           scrollTicking = false;
           const y = window.scrollY;
           root.classList.toggle('is-scrolled', y > 24);
-          toTop?.classList.toggle('is-visible', y > 800);
-          const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          const ratio = Math.min(1, Math.max(0, y / max));
-          root.style.setProperty('--scroll-p', ratio.toFixed(4));
-          if (progress) {
-            progress.style.transform = `scaleX(${ratio})`;
+          const showTop = y > 800;
+          toTop?.classList.toggle('is-visible', showTop);
+          if (toTop) toTop.tabIndex = showTop ? 0 : -1;
+          if (progress || (backdrop && !reduceMotion.matches)) {
+            const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const ratio = Math.min(1, Math.max(0, y / max));
+            if (backdrop && !reduceMotion.matches) {
+              backdrop.style.setProperty('--atlas-scroll', ratio.toFixed(4));
+            }
+            if (progress) {
+              progress.style.transform = `scaleX(${ratio})`;
+            }
           }
         };
         window.addEventListener(
@@ -238,17 +281,23 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
           const copy = document.createElement('button');
           copy.type = 'button';
           copy.className = 'code-copy';
-          copy.textContent = 'Copy';
+          copy.textContent = labels[currentLang()].copy;
           let timer;
           copy.addEventListener('click', async () => {
+            const codeText = (pre.querySelector('code')?.textContent ?? '').replace(/\n$/, '');
+            const l = labels[currentLang()];
+            let ok = false;
             try {
-              await navigator.clipboard?.writeText((pre.querySelector('code')?.textContent ?? '').replace(/\n$/, ''));
+              if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(codeText);
+                ok = true;
+              }
             } catch {}
             clearTimeout(timer);
-            copy.textContent = 'Copied ✓';
-            copy.classList.add('is-copied');
+            copy.textContent = ok ? l.copied : l.copyFailed;
+            copy.classList.toggle('is-copied', ok);
             timer = setTimeout(() => {
-              copy.textContent = 'Copy';
+              copy.textContent = labels[currentLang()].copy;
               copy.classList.remove('is-copied');
             }, 1600);
           });
@@ -327,9 +376,10 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
         /* Table of contents scroll-spy ------------------------------- */
         const tocBody = document.querySelector('[data-toc-body]');
         const indicator = document.querySelector('[data-toc-indicator]');
+        const tocScrollBox = document.querySelector('[data-toc]');
         if (tocBody && indicator) {
           const sync = () => {
-            const list = tocBody.querySelector(root.dataset.lang === 'en' ? 'ol.lang-en' : 'ol.lang-zh');
+            const list = tocBody.querySelector(currentLang() === 'en' ? 'ol.lang-en' : 'ol.lang-zh');
             const links = list ? [...list.querySelectorAll('a')] : [];
             if (!links.length) {
               indicator.style.opacity = '0';
@@ -346,6 +396,17 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
               indicator.style.transform = `translateY(${Math.round(top)}px)`;
               indicator.style.height = `${current.offsetHeight}px`;
               indicator.style.opacity = '1';
+              if (tocScrollBox && tocScrollBox.scrollHeight > tocScrollBox.clientHeight) {
+                const boxRect = tocScrollBox.getBoundingClientRect();
+                const linkRect = current.getBoundingClientRect();
+                if (linkRect.top < boxRect.top) {
+                  tocScrollBox.scrollTop += linkRect.top - boxRect.top - 12;
+                } else if (linkRect.bottom > boxRect.bottom) {
+                  tocScrollBox.scrollTop += linkRect.bottom - boxRect.bottom + 12;
+                }
+              }
+            } else {
+              indicator.style.opacity = '0';
             }
           };
           let spyTicking = false;
@@ -360,7 +421,7 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
           onLanguage = schedule;
           window.addEventListener('scroll', schedule, { passive: true });
           window.addEventListener('resize', schedule, { passive: true });
-          document.querySelector('[data-toc]')?.addEventListener('toggle', schedule);
+          tocScrollBox?.addEventListener('toggle', schedule);
           schedule();
         }
       })();

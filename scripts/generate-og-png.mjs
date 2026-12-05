@@ -10,7 +10,11 @@ await Promise.all(
     const svg = await readFile(new URL(file, ogDirectory));
     const renderer = new Resvg(svg, {
       fitTo: { mode: 'width', value: 1200 },
-      background: '#121212',
+      background: '#0a0b0f',
+      font: {
+        loadSystemFonts: true,
+        defaultFontFamily: 'Noto Serif CJK SC',
+      },
     });
     const output = file.replace(/\.svg$/, '.png');
     await writeFile(new URL(output, ogDirectory), renderer.render().asPng());

@@ -81,21 +81,34 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     const empty = document.querySelector<HTMLElement>('[data-search-empty]');
     const indexUrl = document.querySelector<HTMLElement>('[data-search-list]')?.dataset.searchIndex;
     type SearchEntry = { id: string; text: string };
-    let searchIndex: Map<string, string> | undefined;
-    const loadIndex = async () => {
-      if (searchIndex) return searchIndex;
-      if (!indexUrl) return new Map<string, string>();
-      const response = await fetch(indexUrl);
-      const entries = (await response.json()) as SearchEntry[];
-      searchIndex = new Map(entries.map((entry) => [entry.id, entry.text]));
-      return searchIndex;
+    let indexPromise: Promise<Map<string, string> | null> | undefined;
+
+    const loadIndex = () => {
+      if (indexPromise) return indexPromise;
+      if (!indexUrl) return Promise.resolve(null);
+      indexPromise = fetch(indexUrl)
+        .then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json() as Promise<SearchEntry[]>;
+        })
+        .then((entries) => new Map(entries.map((entry) => [entry.id, entry.text])))
+        .catch(() => {
+          indexPromise = undefined;
+          return null;
+        });
+      return indexPromise;
     };
-    input?.addEventListener('input', async () => {
+
+    const runFilter = async () => {
+      if (!input) return;
       const query = input.value.trim().toLowerCase();
-      const index = query ? await loadIndex() : undefined;
+      const index = query ? await loadIndex() : null;
+      // Ignore stale async completion if input changed while fetching
+      if (input.value.trim().toLowerCase() !== query) return;
       let matches = 0;
       items.forEach((item) => {
-        const visible = !query || Boolean(index?.get(item.dataset.searchId || '')?.includes(query));
+        const corpus = index?.get(item.dataset.searchId || '') ?? (item.textContent || '').toLowerCase();
+        const visible = !query || corpus.includes(query);
         item.hidden = !visible;
         if (visible) matches += 1;
       });
@@ -103,7 +116,9 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         group.hidden = !group.querySelector('[data-search-item]:not([hidden])');
       });
       if (empty) empty.hidden = matches > 0;
-    });
+    };
+
+    input?.addEventListener('input', runFilter);
     document.addEventListener('keydown', (event) => {
       const target = event.target as HTMLElement | null;
       if (event.key === '/' && input && !target?.closest('input, textarea, [contenteditable]')) {
@@ -114,7 +129,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     const initialQuery = new URLSearchParams(window.location.search).get('q');
     if (initialQuery && input) {
       input.value = initialQuery;
-      input.dispatchEvent(new Event('input'));
+      runFilter();
     }
   </script>
 </BaseLayout>

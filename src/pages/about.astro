@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
+import GalaxyEmblem from '../components/GalaxyEmblem.astro';
 const pages = await getCollection('pages');
 const aboutZh = pages.find((page) => page.filePath?.endsWith('about.zh.md'));
 const aboutEn = pages.find((page) => page.filePath?.endsWith('about.en.md'));
@@ -14,7 +15,7 @@ const { Content: AboutEn } = await render(aboutEn);
   <Nav active="about" />
   <main class="container page" id="main-content">
     <header class="page-head">
-      <p class="eyebrow fade-in">03 / OPERATOR</p>
+      <p class="eyebrow fade-in">04 / ABOUT</p>
       <h1 class="page-title">
         <span class="zh-only">
           <span class="rise">
@@ -34,7 +35,7 @@ const { Content: AboutEn } = await render(aboutEn);
     </header>
     <div class="about-grid">
       <aside class="about-portrait fade-in" style="--d: 300ms" aria-hidden="true">
-        <div class="about-planet"></div>
+        <GalaxyEmblem />
         <p class="about-caption">
           <span class="numeral">Bruce</span>
           STATUS: CURIOUS · SINCE 2024.05

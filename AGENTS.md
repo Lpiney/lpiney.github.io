@@ -10,8 +10,8 @@ Bruce Log is an Astro 7 static blog deployed to GitHub Pages. Site source lives 
 - `src/styles/global.css`: global visual system and responsive styles.
 - `src/content.config.ts`: zod schemas for posts, pages, and projects.
 - `content/posts/`, `content/pages/`, `content/projects/`: validated Markdown collections.
-- `src/data/`: small structured datasets used by pages, such as curated external reading.
-- `public/`: crawler-facing or static assets, such as `robots.txt` and diagrams.
+- `src/utils/`: helpers for reading time, TOC language partitioning, tags, OG artwork, and view transitions.
+- `public/`: crawler-facing or static assets, such as `site.webmanifest`, hero backgrounds, and diagrams.
 
 Do not commit `dist/`, `node_modules/`, editor metadata, generated caches, or secrets. Keep external service identifiers configurable where practical; do not add API keys to the repository.
 
@@ -31,9 +31,9 @@ The GitHub Actions deployment workflow builds `master` and publishes `dist/` to 
 
 ## Style and Content Conventions
 
-Use two-space indentation for Astro, TypeScript, CSS, and YAML. Prefer lowercase hyphenated filenames. Keep the existing visual direction: the dark starfield theme, restrained red accent, serif reading typography, and cosmic motifs used sparingly.
+Use two-space indentation for Astro, TypeScript, CSS, and YAML. Prefer lowercase hyphenated filenames. Keep the existing visual direction: the Night Gallery dual theme (deep obsidian dark / warm archival paper light), restrained terracotta-vermilion accent, harmonized serif reading typography, and editorial galaxy motifs used sparingly.
 
-Posts use frontmatter validated by `src/content.config.ts`: `title`, optional `subtitle`, `date`, `author`, `tags`, optional `draft`, and `featured`. The schema is strict, so stray keys fail the build. The start page shows the three newest `featured: true` posts and throws if fewer than three exist.
+Posts use frontmatter validated by `src/content.config.ts`: `title`, optional `titleEn`, optional `subtitle`, optional `subtitleEn`, `date`, `author`, `tags`, optional `draft`, `featured`, and optional `plate`. The schema is strict, so stray keys fail the build. The start page shows up to three newest `featured: true` posts and throws if none exist.
 
 Maintain the bilingual convention with `.lang-zh` and `.lang-en` blocks; visibility is controlled entirely by the `html[data-lang]` rules in `src/styles/global.css`, while the nav toggle only flips `data-lang` and stores it in localStorage. Inline UI labels use `.zh-only` / `.en-only`. Reading time and character counts are estimated per language in `src/utils/reading-time.ts`.
 

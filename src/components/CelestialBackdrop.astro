@@ -1,93 +1,111 @@
 ---
 /*
- * Code-painted full-page celestial cartography & meridian watermark.
- * Bridges the photographic night sky above the fold with archival star-atlas paper below.
+ * Programmatically hand-drawn Claude-inspired celestial star-atlas backdrop.
+ * Subtle stippled spiral galaxy + minimal editorial meridian guide.
+ * Scroll rotation is scoped to this container only (never mutates <html>).
  */
-const hourAngles = Array.from({ length: 12 }, (_, i) => i * 30);
-const fineTicks = Array.from({ length: 36 }, (_, i) => i * 10);
+const createRng = (seed: number) => {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+};
+
+const rng = createRng(20260711);
 const spineTicks = Array.from({ length: 28 }, (_, i) => i * 64 + 48);
+const fineTicks = Array.from({ length: 36 }, (_, i) => i * 10);
+
+type SpiralPoint = { x: number; y: number; r: number; accent: boolean; opacity: number };
+const spiralPoints: SpiralPoint[] = [];
+for (let arm = 0; arm < 2; arm++) {
+  const offset = arm * Math.PI;
+  for (let i = 0; i < 42; i++) {
+    const t = i / 41;
+    const radius = 38 + Math.pow(t, 0.9) * 320;
+    const angle = offset + t * 3.1;
+    const jitter = (rng() - 0.5) * (18 + t * 44);
+    const x = Math.cos(angle) * radius - Math.sin(angle) * jitter;
+    const y = Math.sin(angle) * radius + Math.cos(angle) * jitter;
+    spiralPoints.push({
+      x: Number(x.toFixed(1)),
+      y: Number(y.toFixed(1)),
+      r: Number((1.1 + (1 - t * 0.5) * rng() * 1.9).toFixed(2)),
+      accent: i % 4 === 0,
+      opacity: Number((0.22 + (1 - t * 0.6) * 0.4).toFixed(2)),
+    });
+  }
+}
 ---
 
-<div class="celestial-backdrop" aria-hidden="true">
-  <!-- Soft ambient gallery washes for tonal depth on light & dark paper -->
+<div class="celestial-backdrop" data-celestial-backdrop aria-hidden="true">
   <div class="atlas-wash atlas-wash-top"></div>
   <div class="atlas-wash atlas-wash-bottom"></div>
 
-  <!-- Continuous meridian spine & vernier scale aligned with the 3fr/9fr editorial gutter -->
+  <!-- Minimal hairline meridian spine aligned with the 3fr/9fr gutter -->
   <svg class="atlas-spine" viewBox="0 0 120 1860" preserveAspectRatio="xMidYMin slice">
     <line x1="60" y1="0" x2="60" y2="1860" class="ink-line" />
     {spineTicks.map((y, idx) => {
       const major = idx % 4 === 0;
-      const w = major ? 10 : 4;
+      const w = major ? 9 : 4;
       return (
         <g>
           <line x1={60 - w} y1={y} x2={60 + w} y2={y} class={major ? 'accent-line' : 'ink-line'} />
-          {major && <circle cx="60" cy={y} r="2" class="accent-dot" />}
+          {major && <circle cx="60" cy={y} r="1.8" class="accent-dot" />}
         </g>
       );
     })}
-    <g transform="translate(51, 148) rotate(-90)" class="atlas-label">
-      <text>MERIDIAN 00°</text>
-    </g>
-    <g transform="translate(51, 916) rotate(-90)" class="atlas-label">
-      <text>DEC +23°26′</text>
-    </g>
-    <g transform="translate(51, 1492) rotate(-90)" class="atlas-label">
-      <text>L₂ NADIR</text>
-    </g>
   </svg>
 
-  <!-- Upper-right rotating celestial planisphere -->
-  <svg class="atlas-planisphere" viewBox="-420 -420 840 840">
-    <circle cx="0" cy="0" r="390" class="ink-line" />
-    <circle cx="0" cy="0" r="364" class="ink-dashed" />
-    <circle cx="0" cy="0" r="276" class="ink-line" />
-    <circle cx="0" cy="0" r="184" class="ink-dashed" />
-    <circle cx="0" cy="0" r="92" class="ink-line" />
-
-    {hourAngles.map((deg) => (
-      <line x1="92" y1="0" x2="390" y2="0" transform={`rotate(${deg})`} class="ink-faint" />
-    ))}
+  <!-- Upper-right Claude-inspired stippled spiral galaxy atlas -->
+  <svg class="atlas-galaxy" viewBox="-420 -420 840 840">
+    <circle cx="0" cy="0" r="386" class="ink-line" />
+    <circle cx="0" cy="0" r="356" class="ink-dashed" />
+    <circle cx="0" cy="0" r="244" class="ink-faint" />
+    <circle cx="0" cy="0" r="126" class="ink-dashed" />
 
     {fineTicks.map((deg, idx) => (
       <line
-        x1={idx % 3 === 0 ? '376' : '383'}
+        x1={idx % 9 === 0 ? '370' : '379'}
         y1="0"
-        x2="390"
+        x2="386"
         y2="0"
         transform={`rotate(${deg})`}
         class={idx % 9 === 0 ? 'accent-line' : 'ink-line'}
       />
     ))}
 
-    <g transform="rotate(-23.4)">
-      <ellipse cx="36" cy="0" rx="340" ry="148" class="accent-arc" />
-      <circle cx="376" cy="0" r="3.5" class="accent-dot" />
-      <circle cx="-304" cy="0" r="2.5" class="ink-dot" />
+    <g transform="rotate(-22)">
+      <ellipse cx="20" cy="0" rx="330" ry="138" class="accent-arc" />
+      <circle cx="350" cy="0" r="3.2" class="accent-dot" />
     </g>
 
-    <path d="M-12 0H12M0 -12V12" class="accent-line" />
+    {spiralPoints.map((pt) => (
+      <circle cx={pt.x} cy={pt.y} r={pt.r} class={pt.accent ? 'accent-dot' : 'ink-dot'} opacity={pt.opacity} />
+    ))}
+
+    <!-- Center 4-point starburst -->
+    <path
+      class="accent-dot"
+      d="M0 -14 C1.2 -3.4 3.4 -1.2 14 0 C3.4 1.2 1.2 3.4 0 14 C-1.2 3.4 -3.4 1.2 -14 0 C-3.4 -1.2 -1.2 -3.4 0 -14 Z"
+    />
   </svg>
 
   <!-- Lower-left sweeping Keplerian transfer trajectories -->
   <svg class="atlas-transfer" viewBox="0 0 960 640" fill="none">
     <ellipse cx="180" cy="460" rx="640" ry="260" transform="rotate(-16 180 460)" class="ink-line" />
-    <ellipse cx="180" cy="460" rx="510" ry="196" transform="rotate(-16 180 460)" class="ink-dashed" />
-    <ellipse cx="210" cy="450" rx="390" ry="132" transform="rotate(-16 210 450)" class="accent-arc" />
-    <g transform="translate(568, 258)">
-      <circle cx="0" cy="0" r="16" class="accent-arc" />
-      <circle cx="0" cy="0" r="3" class="accent-dot" />
-      <path d="M-24 0H-19M19 0H24M0 -24V-19M0 19V24" class="accent-line" />
-    </g>
-    <g transform="translate(362, 344)">
-      <circle cx="0" cy="0" r="2.5" class="ink-dot" />
-      <path d="M-8 0H8M0 -8V8" class="ink-line" />
+    <ellipse cx="180" cy="460" rx="505" ry="194" transform="rotate(-16 180 460)" class="ink-dashed" />
+    <ellipse cx="210" cy="450" rx="385" ry="130" transform="rotate(-16 210 450)" class="accent-arc" />
+    <g transform="translate(562, 258)">
+      <circle cx="0" cy="0" r="14" class="accent-arc" />
+      <circle cx="0" cy="0" r="2.8" class="accent-dot" />
     </g>
   </svg>
 </div>
 
 <style>
   .celestial-backdrop {
+    --atlas-scroll: 0;
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -98,7 +116,7 @@ const spineTicks = Array.from({ length: 28 }, (_, i) => i * 64 + 48);
   .atlas-wash {
     position: absolute;
     border-radius: 50%;
-    filter: blur(60px);
+    filter: blur(72px);
   }
 
   .atlas-wash-top {
@@ -107,7 +125,7 @@ const spineTicks = Array.from({ length: 28 }, (_, i) => i * 64 + 48);
     width: 680px;
     height: 540px;
     background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
-    opacity: 0.7;
+    opacity: 0.65;
   }
 
   .atlas-wash-bottom {
@@ -116,7 +134,7 @@ const spineTicks = Array.from({ length: 28 }, (_, i) => i * 64 + 48);
     width: 720px;
     height: 520px;
     background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
-    opacity: 0.55;
+    opacity: 0.45;
   }
 
   .atlas-spine {
@@ -129,14 +147,14 @@ const spineTicks = Array.from({ length: 28 }, (_, i) => i * 64 + 48);
     opacity: 0.85;
   }
 
-  .atlas-planisphere {
+  .atlas-galaxy {
     position: absolute;
     top: 24px;
-    right: -240px;
+    right: -250px;
     width: clamp(460px, 54vw, 760px);
     height: clamp(460px, 54vw, 760px);
-    transform: rotate(calc(var(--scroll-p, 0) * 26deg));
-    transition: transform 120ms linear;
+    transform: rotate(calc(var(--atlas-scroll, 0) * 24deg));
+    will-change: transform;
   }
 
   .atlas-transfer {
@@ -145,7 +163,8 @@ const spineTicks = Array.from({ length: 28 }, (_, i) => i * 64 + 48);
     left: -80px;
     width: clamp(520px, 68vw, 920px);
     height: auto;
-    transform: translateY(calc(var(--scroll-p, 0) * -28px));
+    transform: translateY(calc(var(--atlas-scroll, 0) * -24px));
+    will-change: transform;
   }
 
   .ink-line {
@@ -159,7 +178,7 @@ const spineTicks = Array.from({ length: 28 }, (_, i) => i * 64 + 48);
     fill: none;
     stroke: var(--atlas-ink);
     stroke-width: 0.75;
-    opacity: 0.55;
+    opacity: 0.65;
     vector-effect: non-scaling-stroke;
   }
 
@@ -188,29 +207,21 @@ const spineTicks = Array.from({ length: 28 }, (_, i) => i * 64 + 48);
 
   .accent-dot {
     fill: var(--accent);
-    opacity: 0.36;
+    opacity: 0.42;
   }
 
   .ink-dot {
     fill: var(--ink-3);
-    opacity: 0.28;
-  }
-
-  .atlas-label text {
-    fill: var(--ink-3);
-    opacity: 0.38;
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.14em;
+    opacity: 0.34;
   }
 
   @media (max-width: 960px) {
     .atlas-spine {
       display: none;
     }
-    .atlas-planisphere {
-      right: -280px;
-      opacity: 0.7;
+    .atlas-galaxy {
+      right: -290px;
+      opacity: 0.72;
     }
   }
 </style>

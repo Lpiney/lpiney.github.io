@@ -33,10 +33,28 @@ const tagCounts = await getTagCounts();
         href={`${base}posts/${post.id}/`}
         style={enableTransition ? `view-transition-name: ${postTransitionName(post.id)}` : undefined}
       >
-        {post.data.title}
+        {post.data.titleEn ? (
+          <>
+            <span class="zh-only">{post.data.title}</span>
+            <span class="en-only">{post.data.titleEn}</span>
+          </>
+        ) : (
+          post.data.title
+        )}
       </a>
     </Heading>
-    {post.data.subtitle && <p class="post-sub">{post.data.subtitle}</p>}
+    {(post.data.subtitle || post.data.subtitleEn) && (
+      <p class="post-sub">
+        {post.data.subtitleEn ? (
+          <>
+            <span class="zh-only">{post.data.subtitle}</span>
+            <span class="en-only">{post.data.subtitleEn}</span>
+          </>
+        ) : (
+          post.data.subtitle
+        )}
+      </p>
+    )}
     <div class="post-meta">
       <span>
         <span class="zh-only">

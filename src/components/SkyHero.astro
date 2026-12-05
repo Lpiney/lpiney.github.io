@@ -12,12 +12,12 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     <div class="sky-photo" aria-hidden="true">
       <img
         data-sky-photo
-        src={`${base}assets/backgrounds/artemis-ii-starfield-1280.webp`}
-        srcset={`${base}assets/backgrounds/artemis-ii-starfield-1280.webp 1280w, ${base}assets/backgrounds/artemis-ii-starfield-1920.webp 1920w`}
+        src={`${base}assets/backgrounds/claude-galaxy-860.webp`}
+        srcset={`${base}assets/backgrounds/claude-galaxy-860.webp 860w, ${base}assets/backgrounds/claude-galaxy-1376.webp 1376w`}
         sizes="100vw"
         alt=""
-        width="1920"
-        height="1280"
+        width="1376"
+        height="768"
         fetchpriority="high"
         decoding="async"
       />
@@ -28,19 +28,19 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       <slot />
     </div>
     {credit && (
-      <p class="sky-credit container fade-in" style="--d: 820ms">
-        <span class="zh-only">银河 · Artemis II 乘组拍摄 · NASA art002e012588</span>
-        <span class="en-only">The Milky Way, photographed by the Artemis II crew · NASA art002e012588</span>
+      <p class="sky-credit container fade-in" style="--d: 780ms">
+        <span class="zh-only">深空旋涡星系 · 夜色画廊星图</span>
+        <span class="en-only">Spiral Galaxy Study · Night Gallery Plate</span>
       </p>
     )}
   </section>
   {credit && (
     <div class="sky-plaque container" aria-hidden="true">
-      <span class="sky-plaque-id">PLATE 00 · EPOCH J2026.5 · 384,400 KM</span>
+      <span class="sky-plaque-id">PLATE 00 · NIGHT GALLERY · SPIRAL STUDY</span>
       <span class="sky-plaque-line"></span>
       <span class="sky-plaque-caption">
-        <span class="zh-only">《银河核心》 · Artemis II 乘组深空实拍 · NASA art002e012588</span>
-        <span class="en-only">Milky Way Core · Photographed by the Artemis II crew · NASA art002e012588</span>
+        <span class="zh-only">《深空旋涡星系》 · 夜色画廊编辑室星图</span>
+        <span class="en-only">Spiral Galaxy Study · Night Gallery Editorial Plate</span>
       </span>
     </div>
   )}
@@ -53,49 +53,49 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 
   .sky {
     --sky-ink: #f3f0ea;
-    --sky-ink-2: rgba(243, 240, 234, 0.8);
-    --sky-ink-3: rgba(243, 240, 234, 0.56);
+    --sky-ink-2: rgba(243, 240, 234, 0.84);
+    --sky-ink-3: rgba(243, 240, 234, 0.64);
     position: relative;
     isolation: isolate;
-    min-height: max(640px, 100svh);
+    min-height: max(620px, 100svh);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     overflow: hidden;
     color: var(--sky-ink);
-    background: #05060a;
+    background: #06070b;
   }
 
-  /* Light theme: the night sky becomes a museum-mounted print with an archival plaque below. */
+  /* Light theme: the galaxy painting becomes a museum-mounted print with an archival plaque below. */
   :global(html[data-theme='light']) .sky {
     margin: 12px 12px 0;
-    min-height: max(610px, calc(100svh - 56px));
-    border-radius: 22px;
+    min-height: max(590px, calc(100svh - 56px));
+    border-radius: 20px;
     box-shadow:
       inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-      0 26px 60px -22px rgba(26, 25, 22, 0.3);
+      0 24px 56px -22px rgba(26, 25, 22, 0.28);
   }
 
   .sky-photo {
     position: absolute;
-    inset: -5%;
+    inset: -4%;
     z-index: -3;
-    animation: sky-settle 2400ms var(--ease-out) both;
+    animation: sky-settle 2200ms var(--ease-out) both;
   }
 
   .sky-photo img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 42% 48%;
-    filter: contrast(1.1) brightness(0.84) saturate(1.05);
-    transform: translate3d(0, 0, 0) scale(1.03);
+    object-position: 52% 44%;
+    filter: contrast(1.04) saturate(1.05);
+    transform: translate3d(0, 0, 0) scale(1.02);
   }
 
   @keyframes sky-settle {
     from {
       opacity: 0;
-      transform: scale(1.06);
+      transform: scale(1.05);
     }
     to {
       opacity: 1;
@@ -112,37 +112,31 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     pointer-events: none;
   }
 
+  /* Restrained directional veil: protects top nav and lower-left headline without muddying the galaxy. */
   .sky-veil {
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
     background:
-      linear-gradient(180deg, rgba(5, 6, 10, 0.74) 0%, rgba(5, 6, 10, 0.24) 15%, rgba(5, 6, 10, 0) 32%),
-      linear-gradient(
-        0deg,
-        rgba(5, 6, 10, 0.92) 0%,
-        rgba(5, 6, 10, 0.56) 44%,
-        rgba(5, 6, 10, 0.14) 70%,
-        rgba(5, 6, 10, 0) 88%
-      ),
-      radial-gradient(95% 75% at 18% 82%, rgba(5, 6, 10, 0.68), transparent 66%),
-      radial-gradient(60% 55% at 76% 32%, rgba(12, 15, 26, 0.28), rgba(5, 6, 10, 0.52) 100%);
+      linear-gradient(180deg, rgba(6, 7, 11, 0.52) 0%, rgba(6, 7, 11, 0) 22%),
+      linear-gradient(0deg, rgba(6, 7, 11, 0.82) 0%, rgba(6, 7, 11, 0.34) 36%, rgba(6, 7, 11, 0) 64%),
+      radial-gradient(72% 65% at 18% 82%, rgba(6, 7, 11, 0.56), transparent 68%);
   }
 
-  /* Dark theme: the painting dissolves into the obsidian page. */
+  /* Dark theme: the painting dissolves smoothly into the obsidian page. */
   :global(html[data-theme='dark']) .sky-veil::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
-    height: 168px;
+    height: 148px;
     background: linear-gradient(0deg, var(--bg), transparent);
   }
 
   .sky-content {
     position: relative;
     padding-top: calc(var(--nav-h) + 48px);
-    padding-bottom: clamp(72px, 10vh, 112px);
+    padding-bottom: clamp(68px, 9.5vh, 108px);
   }
 
   .sky-credit {
@@ -171,7 +165,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     gap: 16px;
     padding-top: 14px;
     padding-bottom: 4px;
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--ink-3);
   }
 
@@ -195,14 +189,28 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   }
 
   @media (max-width: 720px) {
+    .sky {
+      min-height: max(580px, 92svh);
+    }
+    .sky-photo img {
+      object-position: 69% 34%;
+    }
+    .sky-veil {
+      background:
+        linear-gradient(180deg, rgba(6, 7, 11, 0.56) 0%, rgba(6, 7, 11, 0) 20%),
+        linear-gradient(0deg, rgba(6, 7, 11, 0.9) 0%, rgba(6, 7, 11, 0.62) 44%, rgba(6, 7, 11, 0) 68%);
+    }
+    .sky-content {
+      padding-bottom: clamp(56px, 8vh, 84px);
+    }
     .sky-credit {
       text-align: left;
       bottom: 18px;
     }
     :global(html[data-theme='light']) .sky {
       margin: 6px 6px 0;
-      border-radius: 18px;
-      min-height: max(590px, calc(100svh - 42px));
+      border-radius: 16px;
+      min-height: max(560px, calc(92svh - 42px));
     }
     :global(html[data-theme='light']) .sky-plaque {
       flex-direction: column;
@@ -256,8 +264,9 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     let dpr = 1;
     let stars: Star[] = [];
     let meteor: Meteor | null = null;
-    let nextMeteor = performance.now() + 2600 + Math.random() * 3400;
-    let visible = true;
+    let nextMeteor = performance.now() + 3600 + Math.random() * 4400;
+    let inView = true;
+    let pageVisible = !document.hidden;
     let raf = 0;
 
     let tx = 0;
@@ -269,9 +278,8 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     let lastDomY = 999;
     let lastDomScroll = -1;
 
-    const tints = ['255,252,245', '255,232,214', '214,228,255', '255,196,172'];
+    const tints = ['255,250,242', '255,230,206', '242,196,174', '214,226,252'];
 
-    // Deterministic seeded PRNG so foreground beacons form a balanced composition every load
     const createRng = (seed: number) => {
       let s = seed >>> 0;
       return () => {
@@ -279,21 +287,6 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         return s / 4294967296;
       };
     };
-
-    // Normalized asterism nodes in the upper-right sky quadrant
-    const asterism = [
-      { u: -0.36, v: -0.22, r: 2.1, primary: true },
-      { u: -0.12, v: -0.08, r: 1.5, primary: false },
-      { u: 0.14, v: -0.26, r: 1.75, primary: false },
-      { u: 0.32, v: 0.06, r: 1.4, primary: false },
-      { u: 0.04, v: 0.24, r: 1.6, primary: false },
-    ];
-    const asterismEdges: Array<[number, number]> = [
-      [0, 1],
-      [1, 2],
-      [1, 4],
-      [2, 3],
-    ];
 
     const resize = () => {
       const rect = sky.getBoundingClientRect();
@@ -304,16 +297,16 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const rng = createRng(20260711);
-      const count = Math.min(46, Math.max(24, Math.round((width * height) / 28000)));
+      const rng = createRng(20261205);
+      const count = Math.min(34, Math.max(18, Math.round((width * height) / 36000)));
       stars = Array.from({ length: count }, (_, idx) => {
-        const beacon = idx < 7;
+        const beacon = idx < 5;
         return {
           x: rng() * width,
-          y: rng() * height * 0.78,
-          r: beacon ? 1.55 + rng() * 0.75 : 0.65 + rng() * 0.75,
-          a: beacon ? 0.72 + rng() * 0.22 : 0.32 + rng() * 0.36,
-          speed: 0.0007 + rng() * 0.0012,
+          y: rng() * height * 0.72,
+          r: beacon ? 1.45 + rng() * 0.65 : 0.6 + rng() * 0.7,
+          a: beacon ? 0.68 + rng() * 0.22 : 0.28 + rng() * 0.34,
+          speed: 0.00065 + rng() * 0.0011,
           phase: rng() * Math.PI * 2,
           tint: tints[idx % tints.length],
           beacon,
@@ -325,30 +318,30 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     const spawnMeteor = () => {
       const angle = (148 + (Math.random() * 14 - 7)) * (Math.PI / 180);
       meteor = {
-        x: width * (0.52 + Math.random() * 0.42),
+        x: width * (0.48 + Math.random() * 0.44),
         y: height * (0.06 + Math.random() * 0.24),
         dx: Math.cos(angle),
         dy: Math.sin(angle),
         life: 0,
         max: 1050 + Math.random() * 350,
-        dist: 260 + Math.random() * 160,
-        len: 130 + Math.random() * 90,
+        dist: 240 + Math.random() * 150,
+        len: 120 + Math.random() * 80,
       };
     };
 
-    const drawSpikeStar = (x: number, y: number, r: number, alpha: number, tint: string) => {
-      const corona = ctx.createRadialGradient(x, y, 0, x, y, r * 6.5);
-      corona.addColorStop(0, `rgba(${tint},${(alpha * 0.42).toFixed(3)})`);
-      corona.addColorStop(0.45, `rgba(${tint},${(alpha * 0.1).toFixed(3)})`);
+    const drawStar = (x: number, y: number, r: number, alpha: number, tint: string) => {
+      const corona = ctx.createRadialGradient(x, y, 0, x, y, r * 6);
+      corona.addColorStop(0, `rgba(${tint},${(alpha * 0.38).toFixed(3)})`);
+      corona.addColorStop(0.45, `rgba(${tint},${(alpha * 0.09).toFixed(3)})`);
       corona.addColorStop(1, `rgba(${tint},0)`);
       ctx.fillStyle = corona;
       ctx.beginPath();
-      ctx.arc(x, y, r * 6.5, 0, Math.PI * 2);
+      ctx.arc(x, y, r * 6, 0, Math.PI * 2);
       ctx.fill();
 
-      const spike = r * 5.4;
-      ctx.strokeStyle = `rgba(${tint},${(alpha * 0.45).toFixed(3)})`;
-      ctx.lineWidth = 0.75;
+      const spike = r * 5;
+      ctx.strokeStyle = `rgba(${tint},${(alpha * 0.4).toFixed(3)})`;
+      ctx.lineWidth = 0.7;
       ctx.beginPath();
       ctx.moveTo(x - spike, y);
       ctx.lineTo(x + spike, y);
@@ -362,96 +355,9 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       ctx.fill();
     };
 
-    const drawAstrometry = (now: number) => {
-      if (width < 680) return;
-      const cx = width * 0.74 - px * 11;
-      const cy = height * 0.33 - py * 8 + scrollY * 0.14;
-      const radius = Math.min(width, height) * 0.19;
-      const slowAngle = reduce ? 0.2 : now * 0.000022;
-
-      ctx.save();
-      ctx.translate(cx, cy);
-
-      // Outer celestial coordinate arc + vernier degree ticks
-      ctx.strokeStyle = 'rgba(243, 240, 234, 0.11)';
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, -Math.PI * 0.78, Math.PI * 0.32);
-      ctx.stroke();
-
-      for (let i = 0; i <= 16; i++) {
-        const a = -Math.PI * 0.78 + (i / 16) * (Math.PI * 1.1);
-        const major = i % 4 === 0;
-        const r0 = radius - (major ? 6 : 3);
-        const r1 = radius + (major ? 3 : 0);
-        ctx.strokeStyle = major ? 'rgba(243, 240, 234, 0.22)' : 'rgba(243, 240, 234, 0.09)';
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
-        ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
-        ctx.stroke();
-      }
-
-      // Inner rotating ecliptic dashed ring
-      ctx.save();
-      ctx.rotate(slowAngle);
-      ctx.setLineDash([2.5, 5.5]);
-      ctx.strokeStyle = 'rgba(243, 240, 234, 0.085)';
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.68, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // Inclined Keplerian ellipse
-      ctx.save();
-      ctx.rotate(-0.34);
-      ctx.strokeStyle = 'rgba(255, 154, 126, 0.14)';
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, radius * 1.12, radius * 0.38, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // Constellation chords
-      ctx.strokeStyle = 'rgba(255, 154, 126, 0.2)';
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      for (const [i, j] of asterismEdges) {
-        ctx.moveTo(asterism[i].u * radius, asterism[i].v * radius);
-        ctx.lineTo(asterism[j].u * radius, asterism[j].v * radius);
-      }
-      ctx.stroke();
-
-      // Constellation nodes + sighting reticle on alpha star
-      asterism.forEach((node, idx) => {
-        const nx = node.u * radius;
-        const ny = node.v * radius;
-        const pulse = reduce ? 1 : 0.78 + 0.22 * Math.sin(now * 0.0014 + idx * 1.3);
-        if (node.primary) {
-          drawSpikeStar(nx, ny, node.r, 0.92 * pulse, '255,176,148');
-          ctx.strokeStyle = 'rgba(255, 154, 126, 0.36)';
-          ctx.lineWidth = 0.8;
-          const b = 9;
-          ctx.beginPath();
-          ctx.arc(nx, ny, b, -0.5, 0.5);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(nx, ny, b, Math.PI - 0.5, Math.PI + 0.5);
-          ctx.stroke();
-        } else {
-          drawSpikeStar(nx, ny, node.r, 0.72 * pulse, '243,240,234');
-        }
-      });
-
-      // Quiet astrometric coordinate label
-      ctx.fillStyle = 'rgba(243, 240, 234, 0.32)';
-      ctx.font = '10px ui-monospace, "SF Mono", Menlo, monospace';
-      ctx.letterSpacing = '1.2px';
-      ctx.fillText('RA 18h 36m · DEC -23°', -radius * 0.34, radius * 0.86);
-
-      ctx.restore();
-    };
-
     let last = performance.now();
+
+    const shouldRun = () => inView && pageVisible && !reduce;
 
     const draw = (now: number) => {
       const dt = Math.min(48, now - last);
@@ -461,18 +367,15 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 
       ctx.clearRect(0, 0, width, height);
 
-      drawAstrometry(now);
-
-      // Coherent camera parallax: foreground stars shift further than distant Milky Way in the SAME direction
       for (const s of stars) {
         const twinkle = reduce ? 1 : 0.65 + 0.35 * Math.sin(now * s.speed + s.phase);
         const depth = s.r / 2.1;
-        const x = s.x - px * 18 * depth;
-        const y = s.y - py * 13 * depth + scrollY * 0.08 * depth;
+        const x = s.x - px * 16 * depth;
+        const y = s.y - py * 12 * depth + scrollY * 0.07 * depth;
         const alpha = s.a * twinkle;
 
         if (s.beacon) {
-          drawSpikeStar(x, y, s.r, alpha, s.tint);
+          drawStar(x, y, s.r, alpha, s.tint);
         } else {
           ctx.fillStyle = `rgba(${s.tint},${alpha.toFixed(3)})`;
           ctx.beginPath();
@@ -496,34 +399,32 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
           const fade = t < 0.14 ? t / 0.14 : (1 - t) / 0.86;
 
           const gradient = ctx.createLinearGradient(hx, hy, ex, ey);
-          gradient.addColorStop(0, `rgba(255, 246, 232, ${(0.95 * fade).toFixed(3)})`);
-          gradient.addColorStop(0.3, `rgba(255, 196, 168, ${(0.48 * fade).toFixed(3)})`);
-          gradient.addColorStop(1, 'rgba(255, 196, 168, 0)');
+          gradient.addColorStop(0, `rgba(255, 246, 232, ${(0.9 * fade).toFixed(3)})`);
+          gradient.addColorStop(0.32, `rgba(238, 152, 120, ${(0.46 * fade).toFixed(3)})`);
+          gradient.addColorStop(1, 'rgba(238, 152, 120, 0)');
           ctx.strokeStyle = gradient;
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.4;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(hx, hy);
           ctx.lineTo(ex, ey);
           ctx.stroke();
 
-          // Luminous ionized meteor head
-          const headGlow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 7);
-          headGlow.addColorStop(0, `rgba(255, 250, 242, ${(0.85 * fade).toFixed(3)})`);
+          const headGlow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 6.5);
+          headGlow.addColorStop(0, `rgba(255, 250, 242, ${(0.82 * fade).toFixed(3)})`);
           headGlow.addColorStop(1, 'rgba(255, 250, 242, 0)');
           ctx.fillStyle = headGlow;
           ctx.beginPath();
-          ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+          ctx.arc(hx, hy, 6.5, 0, Math.PI * 2);
           ctx.fill();
 
           if (t >= 1) {
             meteor = null;
-            nextMeteor = now + 6500 + Math.random() * 8500;
+            nextMeteor = now + 7500 + Math.random() * 8500;
           }
         }
       }
 
-      // Only touch DOM styles when pointer or scroll actually changed
       if (
         !reduce &&
         (Math.abs(px - lastDomX) > 0.0015 || Math.abs(py - lastDomY) > 0.0015 || scrollY !== lastDomScroll)
@@ -532,23 +433,26 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         lastDomY = py;
         lastDomScroll = scrollY;
         if (photo) {
-          photo.style.transform = `translate3d(${(-px * 6).toFixed(2)}px, ${(-py * 5 + scrollY * 0.22).toFixed(2)}px, 0) scale(1.03)`;
+          photo.style.transform = `translate3d(${(-px * 5.5).toFixed(2)}px, ${(-py * 4.5 + scrollY * 0.2).toFixed(2)}px, 0) scale(1.02)`;
         }
         if (content) {
-          const fadeDistance = height * 0.58;
+          const fadeDistance = height * 0.6;
           const progress = Math.min(1, scrollY / fadeDistance);
           content.style.opacity = (1 - progress * 0.88).toFixed(3);
-          content.style.transform = `translate3d(0, ${(scrollY * 0.15).toFixed(2)}px, 0)`;
+          content.style.transform = `translate3d(0, ${(scrollY * 0.14).toFixed(2)}px, 0)`;
         }
       }
 
-      raf = visible && !reduce ? requestAnimationFrame(draw) : 0;
+      raf = shouldRun() ? requestAnimationFrame(draw) : 0;
     };
 
-    const start = () => {
-      if (!raf && !reduce) {
+    const syncLoop = () => {
+      if (shouldRun() && !raf) {
         last = performance.now();
         raf = requestAnimationFrame(draw);
+      } else if (!shouldRun() && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
       }
     };
 
@@ -556,7 +460,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     if (reduce) {
       draw(performance.now());
     } else {
-      start();
+      syncLoop();
     }
 
     let resizeTimer = 0;
@@ -593,13 +497,13 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     }
 
     new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) start();
+      inView = entry.isIntersecting;
+      syncLoop();
     }).observe(sky);
 
     document.addEventListener('visibilitychange', () => {
-      visible = !document.hidden;
-      if (visible) start();
+      pageVisible = !document.hidden;
+      syncLoop();
     });
   }
 </script>

@@ -1,82 +1,92 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
-  <title id="title">SpaceX system map</title>
-  <desc id="desc">A conceptual map showing launch services, Dragon, Starlink, Starship, infrastructure and regulation as connected parts of one operating system.</desc>
+  <title id="title">SpaceX 业务系统关联图</title>
+  <desc id="desc">发射服务、龙飞船、Starlink、工厂软件、Starship、客户与外部监管构成的协同网络。</desc>
   <defs>
-    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
-      <stop offset="0%" stop-color="#0d0f14"/>
-      <stop offset="100%" stop-color="#151822"/>
-    </linearGradient>
-    <marker id="arrow-cyan" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-      <path d="M0,1 L9,5 L0,9 Z" fill="#8fd6df"/>
+    <marker id="arrow-ink-2" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 Z" fill="#c9c2b6"/>
     </marker>
-    <marker id="arrow-accent" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-      <path d="M0,1 L9,5 L0,9 Z" fill="#e06348"/>
+    <marker id="arrow-accent-2" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 Z" fill="#ee7c5f"/>
     </marker>
   </defs>
 
-  <!-- Self-contained dark observatory instrument plate (crisp on both dark & light themes) -->
-  <rect x="1" y="1" width="1278" height="718" rx="22" fill="url(#bg)" stroke="#2b303d" stroke-width="2"/>
+  <!-- Night Gallery Obsidian Plate -->
+  <rect x="1" y="1" width="1278" height="718" rx="12" fill="#111319" stroke="#ebe8e2" stroke-opacity="0.14" stroke-width="1.5"/>
 
   <!-- Subtle engineering grid -->
-  <g stroke="#ffffff" stroke-opacity="0.045" stroke-width="1">
-    <path d="M0 120H1280M0 240H1280M0 360H1280M0 480H1280M0 600H1280"/>
-    <path d="M160 0V720M320 0V720M480 0V720M640 0V720M800 0V720M960 0V720M1120 0V720"/>
+  <g stroke="#ebe8e2" stroke-opacity="0.045" stroke-width="1">
+    <path d="M40 120H1240M40 240H1240M40 360H1240M40 480H1240M40 600H1240"/>
+    <path d="M160 100V620M320 100V620M480 100V620M640 100V620M800 100V620M960 100V620M1120 100V620"/>
   </g>
 
-  <!-- Header -->
-  <g font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
-    <text x="56" y="54" fill="#ececee" font-size="14" font-weight="600" letter-spacing="1.2">ONE COMPANY, MANY FEEDBACK LOOPS</text>
-    <text x="56" y="82" fill="#9196a3" font-size="14">The visible rocket is only one layer of the system.</text>
+  <!-- Corner crop marks -->
+  <path d="M40 116V100H56 M1224 100H1240V116 M40 604V620H56 M1224 620H1240V604" fill="none" stroke="#8f8b83" stroke-opacity="0.5" stroke-width="1.2"/>
+
+  <!-- Plate header -->
+  <line x1="40" y1="84" x2="1240" y2="84" stroke="#ebe8e2" stroke-opacity="0.1" stroke-width="1"/>
+  <text x="48" y="48" fill="#ee7c5f" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" letter-spacing="1.8">FIG. 02 // SYSTEM FEEDBACK NETWORK</text>
+  <text x="1232" y="48" text-anchor="end" fill="#8f8b83" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" letter-spacing="1.4">VERTICAL SYNERGY</text>
+  <text x="48" y="70" fill="#a8a59e" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14">可见的火箭只是表层：发射节奏、内部星座、载人任务与监管约束共同组成反馈系统。</text>
+
+  <!-- Primary system loop arrows -->
+  <g fill="none" stroke="#c9c2b6" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-ink-2)">
+    <path d="M378 264 H485"/>
+    <path d="M793 264 H900"/>
+    <path d="M1055 332 V418"/>
+    <path d="M902 486 H795"/>
+    <path d="M487 486 H380"/>
+    <path d="M225 418 V334"/>
   </g>
 
-  <!-- Primary system loop arrows (exact edge offsets, zero box collisions) -->
-  <g fill="none" stroke="#8fd6df" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow-cyan)">
-    <path d="M378 260 H483"/>
-    <path d="M793 260 H898"/>
-    <path d="M1055 328 V418"/>
-    <path d="M902 490 H797"/>
-    <path d="M487 490 H382"/>
-    <path d="M225 422 V332"/>
+  <!-- Accent feedback arcs -->
+  <g fill="none" stroke="#ee7c5f" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrow-accent-2)">
+    <path d="M285 196 C440 128, 840 128, 995 194"/>
+    <path d="M640 554 V604"/>
+  </g>
+  <text x="640" y="138" text-anchor="middle" fill="#ee7c5f" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5">高频发射 ↔ 内部补网需求相互托底</text>
+
+  <!-- 6 System module plates -->
+  <g fill="#0c0e14" stroke="#ebe8e2" stroke-opacity="0.28" stroke-width="1.4">
+    <rect x="80" y="204" width="290" height="120" rx="8"/>
+    <rect x="495" y="204" width="290" height="120" rx="8"/>
+    <rect x="910" y="204" width="290" height="120" rx="8"/>
+    <rect x="80" y="426" width="290" height="120" rx="8"/>
+    <rect x="495" y="426" width="290" height="120" rx="8"/>
+    <rect x="910" y="426" width="290" height="120" rx="8"/>
   </g>
 
-  <!-- Accent feedback arcs (Launch Services -> Starlink synergy; Starship -> External constraints) -->
-  <g fill="none" stroke="#e06348" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow-accent)">
-    <path d="M285 192 C440 122, 840 122, 995 190"/>
-    <path d="M640 558 V610"/>
+  <!-- Subtle terracotta index markers inside boxes -->
+  <g fill="#ee7c5f">
+    <circle cx="102" cy="226" r="2.5"/>
+    <circle cx="517" cy="226" r="2.5"/>
+    <circle cx="932" cy="226" r="2.5"/>
+    <circle cx="102" cy="448" r="2.5"/>
+    <circle cx="517" cy="448" r="2.5"/>
+    <circle cx="932" cy="448" r="2.5"/>
   </g>
 
-  <!-- 6 System module cards (width=290px, height=120px) -->
-  <g fill="#151821" stroke="#8fd6df" stroke-width="1.75">
-    <rect x="80" y="200" width="290" height="120" rx="14"/>
-    <rect x="495" y="200" width="290" height="120" rx="14"/>
-    <rect x="910" y="200" width="290" height="120" rx="14"/>
-    <rect x="80" y="430" width="290" height="120" rx="14"/>
-    <rect x="495" y="430" width="290" height="120" rx="14"/>
-    <rect x="910" y="430" width="290" height="120" rx="14"/>
+  <!-- Module labels -->
+  <g text-anchor="middle" dominant-baseline="central">
+    <text x="225" y="248" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="600">发射服务 · Falcon</text>
+    <text x="225" y="278" fill="#a8a59e" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.1">FLIGHT CADENCE</text>
+
+    <text x="640" y="248" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="600">龙飞船 · Dragon</text>
+    <text x="640" y="278" fill="#a8a59e" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.1">CREW + CARGO</text>
+
+    <text x="1055" y="248" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="600">星链 · Starlink</text>
+    <text x="1055" y="278" fill="#a8a59e" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.1">INTERNAL DEMAND</text>
+
+    <text x="225" y="470" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="600">工厂与软件体系</text>
+    <text x="225" y="500" fill="#a8a59e" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.1">BUILD / TEST / LEARN</text>
+
+    <text x="640" y="470" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="600">星舰 · Starship</text>
+    <text x="640" y="500" fill="#a8a59e" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.1">FUTURE CAPACITY</text>
+
+    <text x="1055" y="470" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="600">客户与政府合同</text>
+    <text x="1055" y="500" fill="#a8a59e" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.1">REVENUE + STANDARDS</text>
   </g>
 
-  <!-- Module labels (12px-14px, centered with dominant-baseline="central") -->
-  <g font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" text-anchor="middle" dominant-baseline="central">
-    <text x="225" y="246" fill="#ececee" font-size="14" font-weight="600">LAUNCH SERVICES</text>
-    <text x="225" y="276" fill="#9aa3b2" font-size="12">FLIGHT CADENCE</text>
-
-    <text x="640" y="246" fill="#ececee" font-size="14" font-weight="600">DRAGON</text>
-    <text x="640" y="276" fill="#9aa3b2" font-size="12">CREW + CARGO</text>
-
-    <text x="1055" y="246" fill="#ececee" font-size="14" font-weight="600">STARLINK</text>
-    <text x="1055" y="276" fill="#9aa3b2" font-size="12">INTERNAL DEMAND</text>
-
-    <text x="225" y="476" fill="#ececee" font-size="14" font-weight="600">FACTORY + SOFTWARE</text>
-    <text x="225" y="506" fill="#9aa3b2" font-size="12">BUILD / TEST / LEARN</text>
-
-    <text x="640" y="476" fill="#ececee" font-size="14" font-weight="600">STARSHIP</text>
-    <text x="640" y="506" fill="#9aa3b2" font-size="12">FUTURE CAPACITY</text>
-
-    <text x="1055" y="476" fill="#ececee" font-size="14" font-weight="600">CUSTOMERS + MISSIONS</text>
-    <text x="1055" y="506" fill="#9aa3b2" font-size="12">REVENUE + REQUIREMENTS</text>
-  </g>
-
-  <!-- Bottom constraint pill (width=700px) -->
-  <rect x="290" y="622" width="700" height="52" rx="26" fill="#c6452a" stroke="#e06348" stroke-width="1"/>
-  <text x="640" y="648" fill="#ffffff" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">INFRASTRUCTURE · SAFETY · REGULATION · ENVIRONMENT</text>
+  <!-- Bottom constraint bar -->
+  <rect x="230" y="618" width="820" height="50" rx="25" fill="#ee7c5f" fill-opacity="0.14" stroke="#ee7c5f" stroke-opacity="0.72" stroke-width="1.2"/>
+  <text x="640" y="643" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" dominant-baseline="central">外部真实边界：发射场基础设施 · 公共安全 · FAA 监管 · 环境与社区</text>
 </svg>

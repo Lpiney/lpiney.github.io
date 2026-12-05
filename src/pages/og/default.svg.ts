@@ -1,12 +1,22 @@
-const escapeXml = (value: string) =>
-  value.replace(
-    /[<>&'\"]/g,
-    (character) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[character] || character,
-  );
+import { escapeXml, OG_MONO_STACK, OG_SANS_STACK, OG_SERIF_STACK, renderOgGalaxy } from '../../utils/og-art';
 
 export function GET() {
-  const title = escapeXml('Bruce // Field Notes');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#050505"/><path d="M0 85H1200M0 545H1200M760 0V630" stroke="#fff" stroke-opacity=".15"/><circle cx="910" cy="270" r="190" fill="#8e83e8" opacity=".15"/><ellipse cx="910" cy="270" rx="244" ry="92" fill="none" stroke="#b6faff" stroke-opacity=".65" stroke-width="2" transform="rotate(-27 910 270)"/><ellipse cx="910" cy="270" rx="175" ry="68" fill="none" stroke="#ff2d20" stroke-opacity=".7" stroke-width="2" transform="rotate(39 910 270)"/><circle cx="910" cy="270" r="78" fill="#111323" stroke="#b6faff" stroke-opacity=".6"/><text x="878" y="301" fill="#f4f4f0" font-family="Georgia, serif" font-size="104">∞</text><path d="M64 462H1136" stroke="#ff2d20" stroke-width="3"/><text x="66" y="116" fill="#ff2d20" font-family="monospace" font-size="24" letter-spacing="5">BRUCE.LOG / COSMIC ARCHIVE</text><text x="66" y="302" fill="#f4f4f0" font-family="Arial, sans-serif" font-size="76" font-weight="700">${title}</text><text x="66" y="366" fill="#a5a5a0" font-family="Arial, sans-serif" font-size="30">Robotics · indie games · curious technology</text><text x="66" y="510" fill="#f4f4f0" font-family="monospace" font-size="20">STATUS: CURIOUS</text></svg>`;
+  const title = escapeXml('Bruce Log');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <rect width="1200" height="630" fill="#0a0b0f"/>
+    <rect x="24" y="24" width="1152" height="582" rx="10" fill="none" stroke="#ebe8e2" stroke-opacity="0.11" stroke-width="1"/>
+    <line x1="72" y1="112" x2="696" y2="112" stroke="#ebe8e2" stroke-opacity="0.11" stroke-width="1"/>
+    <line x1="72" y1="518" x2="696" y2="518" stroke="#ebe8e2" stroke-opacity="0.11" stroke-width="1"/>
+    <line x1="736" y1="24" x2="736" y2="606" stroke="#ebe8e2" stroke-opacity="0.08" stroke-width="1"/>
+    ${renderOgGalaxy(20261205)}
+    <circle cx="78" cy="84" r="4" fill="#ee7c5f"/>
+    <text x="94" y="90" fill="#ee7c5f" font-family="${OG_MONO_STACK}" font-size="16" letter-spacing="2.6">NIGHT GALLERY · FIELD NOTES</text>
+    <text x="72" y="274" fill="#ebe8e2" font-family="${OG_SERIF_STACK}" font-size="78" font-weight="500">${title}</text>
+    <text x="72" y="346" fill="#ebe8e2" font-family="${OG_SERIF_STACK}" font-size="30" opacity="0.92">离开世界之前，一切都是过程</text>
+    <text x="72" y="402" fill="#a8a59e" font-family="${OG_SANS_STACK}" font-size="22">Robotics · indie games · curious technology</text>
+    <text x="72" y="556" fill="#9a968e" font-family="${OG_MONO_STACK}" font-size="15" letter-spacing="2">BILINGUAL ARCHIVE · SINCE 2024</text>
+  </svg>`;
+
   return new Response(svg, {
     headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=31536000, immutable' },
   });

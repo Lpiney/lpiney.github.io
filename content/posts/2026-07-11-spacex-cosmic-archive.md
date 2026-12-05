@@ -1,9 +1,12 @@
 ---
 title: "SpaceX：把火箭从一次性产品变成可迭代系统"
+titleEn: "SpaceX: Turning Rockets from Expendable Hardware into an Iterable System"
 subtitle: "从 Falcon 9 的回收，到 Starship 的不确定性：一家公司如何重写发射服务的成本、节奏与想象力"
+subtitleEn: "From Falcon 9 recovery to Starship's open questions: how one company rewrote launch economics, cadence, and ambition"
 date: 2026-07-11 20:00:00
 author: "Bruce"
 featured: true
+plate: "orbital"
 tags:
   - Space
   - SpaceX
@@ -47,9 +50,11 @@ SpaceX 官方对 Falcon Heavy 的描述能够帮助我们理解这种模块化�
 
 但必须避免把猎鹰 9 神化为“每一次都能无限复飞”的机器。复用能否降低成本，取决于至少四个条件：第一，回收成功率要足够高；第二，翻修工作量要小于新造带来的时间和资金优势；第三，市场需求要足以填满复飞能力；第四，保险人、政府客户和商业客户愿意接受经过验证的飞行硬件。若发射频率不够高，回收的固定设施和团队成本可能摊不薄；若每次回收都要做近似新造级别的拆检，周转优势也会消失。SpaceX 的竞争力因此并非“拥有回收技术”这么简单，而是把高频任务、标准化硬件、发射场资源和客户订单连接成了能让回收经济学成立的闭环。
 
-![可复用火箭的运营闭环：制造、发射、回收、检查与复飞会彼此强化。](/assets/diagrams/spacex-reuse-flywheel.svg)
-
-*图 1：复用的关键不是“把火箭捡回来”，而是让回收后的检查、数据与下一次飞行共同形成可缩短周转时间的闭环。*
+<figure>
+  <img class="theme-dark-only" src="/assets/diagrams/spacex-reuse-flywheel.svg" alt="可复用火箭的运营闭环：制造、发射、回收、检查与复飞会彼此强化。" loading="lazy" decoding="async" />
+  <img class="theme-light-only" src="/assets/diagrams/spacex-reuse-flywheel-light.svg" alt="可复用火箭的运营闭环：制造、发射、回收、检查与复飞会彼此强化。" loading="lazy" decoding="async" />
+  <figcaption>图 1：复用的关键不是“把火箭捡回来”，而是让回收后的检查、数据与下一次飞行共同形成可缩短周转时间的闭环。</figcaption>
+</figure>
 
 ## 三、为什么频率比单次壮观更重要
 
@@ -83,9 +88,11 @@ SpaceX 官方对 Falcon Heavy 的描述能够帮助我们理解这种模块化�
 
 但这不代表 Starlink 是没有约束的“自我循环机器”。它仍需面对频谱、轨道资源、碎片缓解、天文观测影响、国际市场准入、终端成本与网络运营等问题。太空并不是没有边界的空白画布：低轨轨道壳层、无线电频段和地面监管都是稀缺资源。正因为如此，Starlink 的意义不能只用“发射了多少卫星”来衡量，更应看它能否在长期运营中证明大型星座的可靠性、可持续性和商业可行性。对 SpaceX 而言，这既是最强的战略协同，也是最大的长期执行负担之一。
 
-![SpaceX 业务系统图：发射服务、龙飞船、Starlink、Starship、工厂与监管共同构成反馈网络。](/assets/diagrams/spacex-system-map.svg)
-
-*图 2：火箭、飞船、星座、工厂和外部约束不是互不相干的产品线；它们共同决定了系统能否以更高频率运转。*
+<figure>
+  <img class="theme-dark-only" src="/assets/diagrams/spacex-system-map.svg" alt="SpaceX 业务系统图：发射服务、龙飞船、Starlink、Starship、工厂与监管共同构成反馈网络。" loading="lazy" decoding="async" />
+  <img class="theme-light-only" src="/assets/diagrams/spacex-system-map-light.svg" alt="SpaceX 业务系统图：发射服务、龙飞船、Starlink、Starship、工厂与监管共同构成反馈网络。" loading="lazy" decoding="async" />
+  <figcaption>图 2：火箭、飞船、星座、工厂和外部约束不是互不相干的产品线；它们共同决定了系统能否以更高频率运转。</figcaption>
+</figure>
 
 ## 七、Starship：真正想改变的不是运力，而是单位质量的经济学
 

@@ -1,96 +1,95 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" role="img" aria-labelledby="title desc">
-  <title id="title">Reusable launch flywheel diagram</title>
-  <desc id="desc">A conceptual loop connecting manufacture, launch, recovery, inspection and reflight, with customer demand reinforcing the loop.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" role="img" aria-labelledby="title desc">
+  <title id="title">可复用火箭运营飞轮示意图</title>
+  <desc id="desc">制造、发射、回收、检修学习与商业需求构成的可复用火箭闭环飞轮。</desc>
   <defs>
-    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
-      <stop offset="0%" stop-color="#0d0f14"/>
-      <stop offset="100%" stop-color="#151822"/>
-    </linearGradient>
     <radialGradient id="core-glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#e06348" stop-opacity="0.24"/>
-      <stop offset="100%" stop-color="#e06348" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#ee7c5f" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ee7c5f" stop-opacity="0"/>
     </radialGradient>
-    <marker id="arrow-cyan" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-      <path d="M0,1 L9,5 L0,9 Z" fill="#8fd6df"/>
+    <marker id="arrow-ink" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 Z" fill="#c9c2b6"/>
     </marker>
-    <marker id="arrow-accent" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-      <path d="M0,1 L9,5 L0,9 Z" fill="#e06348"/>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 Z" fill="#ee7c5f"/>
     </marker>
   </defs>
 
-  <!-- Self-contained dark observatory instrument plate (crisp on both dark & light themes) -->
-  <rect x="1" y="1" width="1278" height="798" rx="22" fill="url(#bg)" stroke="#2b303d" stroke-width="2"/>
+  <!-- Night Gallery Obsidian Monograph Plate -->
+  <rect x="1" y="1" width="1278" height="778" rx="12" fill="#111319" stroke="#ebe8e2" stroke-opacity="0.14" stroke-width="1.5"/>
 
-  <!-- Subtle engineering grid -->
-  <g stroke="#ffffff" stroke-opacity="0.045" stroke-width="1">
-    <path d="M0 120H1280M0 240H1280M0 360H1280M0 480H1280M0 600H1280M0 720H1280"/>
-    <path d="M160 0V800M320 0V800M480 0V800M640 0V800M800 0V800M960 0V800M1120 0V800"/>
+  <!-- Subtle cartographic grid -->
+  <g stroke="#ebe8e2" stroke-opacity="0.045" stroke-width="1">
+    <path d="M40 120H1240M40 240H1240M40 360H1240M40 480H1240M40 600H1240"/>
+    <path d="M160 100V680M320 100V680M480 100V680M640 100V680M800 100V680M960 100V680M1120 100V680"/>
   </g>
 
-  <!-- Header -->
-  <g font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
-    <text x="56" y="56" fill="#ececee" font-size="14" font-weight="600" letter-spacing="1.2">THE REUSE FLYWHEEL</text>
-    <text x="56" y="84" fill="#9196a3" font-size="14">A launch vehicle becomes an operating system only when the loop can close.</text>
+  <!-- Corner crop marks -->
+  <path d="M40 116V100H56 M1224 100H1240V116 M40 664V680H56 M1224 680H1240V664" fill="none" stroke="#8f8b83" stroke-opacity="0.5" stroke-width="1.2"/>
+
+  <!-- Plate header -->
+  <line x1="40" y1="84" x2="1240" y2="84" stroke="#ebe8e2" stroke-opacity="0.1" stroke-width="1"/>
+  <text x="48" y="48" fill="#ee7c5f" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13" letter-spacing="1.8">FIG. 01 // THE REUSE FLYWHEEL</text>
+  <text x="1232" y="48" text-anchor="end" fill="#8f8b83" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" letter-spacing="1.4">CLOSED-LOOP CADENCE</text>
+  <text x="48" y="70" fill="#a8a59e" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14">只有当制造、飞行、回收与检修连成闭环，运载火箭才真正成为可迭代的运营系统。</text>
+
+  <!-- Clockwise flywheel loop arcs -->
+  <g fill="none" stroke="#c9c2b6" stroke-opacity="0.72" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-ink)">
+    <path d="M372 214 C510 144, 770 144, 904 212"/>
+    <path d="M1044 366 C1064 394, 1064 416, 1044 440"/>
+    <path d="M908 584 C770 648, 510 648, 376 584"/>
+    <path d="M236 440 C216 416, 216 394, 236 366"/>
   </g>
 
-  <!-- Clockwise flywheel loop arrows (zero collision with nodes or center ring) -->
-  <g fill="none" stroke="#8fd6df" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow-cyan)">
-    <path d="M368 220 C510 142, 770 142, 908 218"/>
-    <path d="M1046 372 C1068 400, 1068 424, 1046 448"/>
-    <path d="M912 598 C770 666, 510 666, 372 598"/>
-    <path d="M234 448 C212 424, 212 400, 234 372"/>
+  <!-- Demand reinforcement arrow -->
+  <path d="M640 680 V638" fill="none" stroke="#ee7c5f" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrow-accent)"/>
+
+  <!-- Outer stage medallions -->
+  <g fill="#0c0e14" stroke="#ebe8e2" stroke-opacity="0.32" stroke-width="1.5">
+    <circle cx="260" cy="260" r="102"/>
+    <circle cx="1020" cy="260" r="102"/>
+    <circle cx="1020" cy="542" r="102"/>
+    <circle cx="260" cy="542" r="102"/>
+  </g>
+  <g fill="none" stroke="#ebe8e2" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="3 5">
+    <circle cx="260" cy="260" r="90"/>
+    <circle cx="1020" cy="260" r="90"/>
+    <circle cx="1020" cy="542" r="90"/>
+    <circle cx="260" cy="542" r="90"/>
   </g>
 
-  <!-- Demand reinforcement arrow pointing upward into the bottom flywheel loop -->
-  <path d="M640 698 V654" fill="none" stroke="#e06348" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow-accent)"/>
+  <!-- Stage labels -->
+  <g text-anchor="middle" dominant-baseline="central">
+    <text x="260" y="232" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="600">标准化制造</text>
+    <text x="260" y="260" fill="#ee7c5f" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.2">MANUFACTURE</text>
+    <text x="260" y="286" fill="#a8a59e" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13">规模化零件与统一架构</text>
 
-  <!-- 4 Outer stage circles (r=104, diameter=208px) -->
-  <g fill="#151821" stroke="#8fd6df" stroke-width="1.75">
-    <circle cx="260" cy="260" r="104"/>
-    <circle cx="1020" cy="260" r="104"/>
-    <circle cx="1020" cy="560" r="104"/>
-    <circle cx="260" cy="560" r="104"/>
+    <text x="1020" y="232" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="600">高频发射</text>
+    <text x="1020" y="260" fill="#ee7c5f" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.2">LAUNCH</text>
+    <text x="1020" y="286" fill="#a8a59e" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13">交付载荷并采集遥测</text>
+
+    <text x="1020" y="514" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="600">可控回收</text>
+    <text x="1020" y="542" fill="#ee7c5f" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.2">RECOVER</text>
+    <text x="1020" y="568" fill="#a8a59e" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13">再入着陆与海上返港</text>
+
+    <text x="260" y="514" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="600">检修与复盘</text>
+    <text x="260" y="542" fill="#ee7c5f" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.2">INSPECT / LEARN</text>
+    <text x="260" y="568" fill="#a8a59e" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13">缩短翻修并更新软硬件</text>
   </g>
 
-  <!-- Outer stage labels (12px-14px, wrapped with tspan, centered) -->
-  <g font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" text-anchor="middle" dominant-baseline="central">
-    <text x="260" y="236" fill="#ececee" font-size="14" font-weight="600">MANUFACTURE</text>
-    <text x="260" y="266" fill="#9aa3b2" font-size="12">
-      <tspan x="260" dy="0">STANDARD</tspan>
-      <tspan x="260" dy="1.35em">HARDWARE</tspan>
+  <!-- Central outcome ring -->
+  <circle cx="640" cy="400" r="154" fill="url(#core-glow)"/>
+  <circle cx="640" cy="400" r="118" fill="#141720" stroke="#ee7c5f" stroke-width="1.8"/>
+  <circle cx="640" cy="400" r="106" fill="none" stroke="#ee7c5f" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="3 5"/>
+  <g text-anchor="middle" dominant-baseline="central">
+    <text x="640" y="366" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="600">边际成本下降</text>
+    <text x="640" y="398" fill="#ee7c5f" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="500">+ 周转周期缩短</text>
+    <text x="640" y="428" fill="#a8a59e" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10.5" letter-spacing="1.1">
+      <tspan x="640" dy="0">LOWER COST</tspan>
+      <tspan x="640" dy="16">FASTER CADENCE</tspan>
     </text>
-
-    <text x="1020" y="246" fill="#ececee" font-size="14" font-weight="600">LAUNCH</text>
-    <text x="1020" y="274" fill="#9aa3b2" font-size="12">MISSION DATA</text>
-
-    <text x="1020" y="536" fill="#ececee" font-size="14" font-weight="600">RECOVER</text>
-    <text x="1020" y="566" fill="#9aa3b2" font-size="12">
-      <tspan x="1020" dy="0">RETURN +</tspan>
-      <tspan x="1020" dy="1.35em">TRANSPORT</tspan>
-    </text>
-
-    <text x="260" y="536" fill="#ececee" font-size="14" font-weight="600">INSPECT / LEARN</text>
-    <text x="260" y="566" fill="#9aa3b2" font-size="12">
-      <tspan x="260" dy="0">REFURBISH +</tspan>
-      <tspan x="260" dy="1.35em">UPDATE</tspan>
-    </text>
   </g>
 
-  <!-- Central outcome ring (r=114, diameter=228px) -->
-  <circle cx="640" cy="400" r="144" fill="url(#core-glow)"/>
-  <circle cx="640" cy="400" r="114" fill="#14161f" stroke="#e06348" stroke-width="2"/>
-  <g font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" text-anchor="middle" dominant-baseline="central">
-    <text x="640" y="368" fill="#ececee" font-size="14" font-weight="600">
-      <tspan x="640" dy="0">LOWER MARGINAL</tspan>
-      <tspan x="640" dy="1.35em">COST</tspan>
-    </text>
-    <text x="640" y="418" fill="#f09a86" font-size="12" font-weight="500">
-      <tspan x="640" dy="0">+ FASTER</tspan>
-      <tspan x="640" dy="1.35em">TURNAROUND</tspan>
-    </text>
-  </g>
-
-  <!-- Bottom demand pill (width=620px) -->
-  <rect x="330" y="704" width="620" height="52" rx="26" fill="#c6452a" stroke="#e06348" stroke-width="1"/>
-  <text x="640" y="730" fill="#ffffff" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">COMMERCIAL + GOVERNMENT + STARLINK DEMAND</text>
+  <!-- Bottom demand foundation bar -->
+  <rect x="270" y="692" width="740" height="50" rx="25" fill="#ee7c5f" fill-opacity="0.14" stroke="#ee7c5f" stroke-opacity="0.72" stroke-width="1.2"/>
+  <text x="640" y="717" fill="#ebe8e2" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" dominant-baseline="central">商业发射 + 政府任务 + Starlink 内部星座需求持续驱动飞轮</text>
 </svg>

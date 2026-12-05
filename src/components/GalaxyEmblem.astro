@@ -1,0 +1,226 @@
+---
+/*
+ * Programmatically hand-drawn Claude-inspired editorial spiral galaxy emblem.
+ * Uses pure semantic theme tokens (currentColor, --accent, --ink-3, --line) so it
+ * renders like a warm terracotta-and-charcoal etching on archival cream paper,
+ * and like a luminous ivory-and-coral observatory medallion on deep obsidian.
+ */
+const createRng = (seed: number) => {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+};
+
+const rng = createRng(20261205);
+
+type Dot = {
+  x: number;
+  y: number;
+  r: number;
+  opacity: number;
+  accent: boolean;
+};
+
+const dots: Dot[] = [];
+
+// Two primary logarithmic spiral arms + faint secondary wisps
+for (let arm = 0; arm < 2; arm++) {
+  const baseAngle = arm * Math.PI;
+  for (let i = 0; i < 68; i++) {
+    const t = i / 67;
+    const radius = 16 + Math.pow(t, 0.88) * 144;
+    const angle = baseAngle + t * 3.55;
+    const spread = (rng() - 0.5) * (9 + t * 28);
+    const rOffset = (rng() - 0.5) * (6 + t * 18);
+    const px = Math.cos(angle) * (radius + rOffset) - Math.sin(angle) * spread;
+    const py = (Math.sin(angle) * (radius + rOffset) + Math.cos(angle) * spread) * 0.68;
+    const rot = -0.44;
+    const x = px * Math.cos(rot) - py * Math.sin(rot);
+    const y = px * Math.sin(rot) + py * Math.cos(rot);
+    if (Math.hypot(x, y) > 168) continue;
+    dots.push({
+      x: Number(x.toFixed(1)),
+      y: Number(y.toFixed(1)),
+      r: Number((0.65 + (1 - t * 0.55) * rng() * 1.85).toFixed(2)),
+      opacity: Number((0.24 + (1 - t * 0.5) * 0.64).toFixed(2)),
+      accent: (t < 0.55 && i % 3 === 0) || (t >= 0.55 && i % 7 === 0),
+    });
+  }
+}
+
+// Sparse outer field stars framing the medallion
+for (let i = 0; i < 28; i++) {
+  const a = rng() * Math.PI * 2;
+  const dist = 62 + rng() * 112;
+  dots.push({
+    x: Number((Math.cos(a) * dist).toFixed(1)),
+    y: Number((Math.sin(a) * dist).toFixed(1)),
+    r: Number((0.55 + rng() * 0.85).toFixed(2)),
+    opacity: Number((0.18 + rng() * 0.34).toFixed(2)),
+    accent: i % 8 === 0,
+  });
+}
+
+const ticks = Array.from({ length: 24 }, (_, i) => i * 15);
+---
+
+<div class="galaxy-emblem" aria-hidden="true">
+  <svg viewBox="-200 -200 400 400" fill="none">
+    <!-- Outer archival meridian rings & cardinal ticks -->
+    <circle cx="0" cy="0" r="184" class="ge-ring-faint" />
+    <circle cx="0" cy="0" r="172" class="ge-ring-dashed" />
+    {ticks.map((deg, idx) => (
+      <line
+        x1={idx % 6 === 0 ? '173' : '179'}
+        y1="0"
+        x2="184"
+        y2="0"
+        transform={`rotate(${deg})`}
+        class={idx % 6 === 0 ? 'ge-accent-line' : 'ge-ring-faint'}
+      />
+    ))}
+
+    <!-- Soft luminous core halo -->
+    <circle cx="0" cy="0" r="76" class="ge-core-glow" />
+    <circle cx="0" cy="0" r="36" class="ge-core-glow-inner" />
+
+    <!-- Slowly rotating spiral galaxy body (pure GPU transform, seamless loop) -->
+    <g class="ge-spin">
+      <!-- Inclined galactic plane ellipses -->
+      <g transform="rotate(-25)">
+        <ellipse cx="0" cy="0" rx="146" ry="54" class="ge-ring-faint" />
+        <ellipse cx="0" cy="0" rx="102" ry="38" class="ge-accent-arc" />
+        <ellipse cx="0" cy="0" rx="58" ry="22" class="ge-ring-dashed" />
+      </g>
+
+      <!-- Stippled logarithmic spiral arms -->
+      {dots.map((dot) => (
+        <circle
+          cx={dot.x}
+          cy={dot.y}
+          r={dot.r}
+          class={dot.accent ? 'ge-dot-accent' : 'ge-dot-ink'}
+          opacity={dot.opacity}
+        />
+      ))}
+
+      <!-- Secondary 4-point companion stars -->
+      <path
+        class="ge-star-ink"
+        d="M84 -42 C84.6 -39 85.4 -38.2 88.5 -37.5 C85.4 -36.8 84.6 -36 84 -33 C83.4 -36 82.6 -36.8 79.5 -37.5 C82.6 -38.2 83.4 -39 84 -42 Z"
+      />
+      <path
+        class="ge-star-accent"
+        d="M-92 34 C-91.4 36.8 -90.6 37.6 -87.8 38.2 C-90.6 38.8 -91.4 39.6 -92 42.4 C-92.6 39.6 -93.4 38.8 -96.2 38.2 C-93.4 37.6 -92.6 36.8 -92 34 Z"
+      />
+    </g>
+
+    <!-- Sculpted Claude-style central 4-point starburst -->
+    <path
+      class="ge-core-star"
+      d="M0 -15 C1.3 -3.8 3.8 -1.3 15 0 C3.8 1.3 1.3 3.8 0 15 C-1.3 3.8 -3.8 1.3 -15 0 C-3.8 -1.3 -1.3 -3.8 0 -15 Z"
+    />
+    <circle cx="0" cy="0" r="2.2" class="ge-core-center" />
+  </svg>
+</div>
+
+<style>
+  .galaxy-emblem {
+    position: relative;
+    width: min(100%, 300px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 42% 38%, var(--accent-soft), var(--bg-raised) 64%, var(--bg) 100%);
+    border: 1px solid var(--line);
+    padding: 8px;
+    color: var(--ink);
+  }
+
+  .galaxy-emblem svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ge-ring-faint {
+    stroke: currentColor;
+    stroke-width: 0.85;
+    opacity: 0.16;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ge-ring-dashed {
+    stroke: currentColor;
+    stroke-width: 0.85;
+    stroke-dasharray: 2.5 5.5;
+    opacity: 0.22;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ge-accent-line {
+    stroke: var(--accent);
+    stroke-width: 1.1;
+    opacity: 0.68;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ge-accent-arc {
+    stroke: var(--accent);
+    stroke-width: 0.95;
+    stroke-dasharray: 4 6;
+    opacity: 0.42;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ge-core-glow {
+    fill: var(--accent);
+    opacity: 0.08;
+  }
+
+  .ge-core-glow-inner {
+    fill: var(--accent);
+    opacity: 0.12;
+  }
+
+  .ge-dot-ink {
+    fill: currentColor;
+  }
+
+  .ge-dot-accent {
+    fill: var(--accent);
+  }
+
+  .ge-star-ink {
+    fill: currentColor;
+    opacity: 0.65;
+  }
+
+  .ge-star-accent {
+    fill: var(--accent);
+    opacity: 0.88;
+  }
+
+  .ge-core-star {
+    fill: var(--accent);
+  }
+
+  .ge-core-center {
+    fill: var(--bg-raised);
+  }
+
+  .ge-spin {
+    transform-box: view-box;
+    transform-origin: 0px 0px;
+    animation: orbit-revolve 180s linear infinite;
+  }
+
+  @media (max-width: 860px) {
+    .galaxy-emblem {
+      width: 104px;
+      flex: none;
+      padding: 4px;
+    }
+  }
+</style>
