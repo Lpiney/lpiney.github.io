@@ -39,18 +39,18 @@ const maxTagCount = Math.max(...tagCounts.map(([, count]) => count), 1);
       <span class="zh-only">这个站点至今留下的记录。</span>
       <span class="en-only">What this site has recorded so far.</span>
     </p>
-    <section class="metric-grid" aria-label="Writing metrics">
-      <div>
+    <section class="metric-grid" aria-label="Writing metrics" data-bento-grid>
+      <div class="bento-card">
         <b>{String(posts.length).padStart(2, '0')}</b>
         <span class="zh-only">已发布文章</span>
         <span class="en-only">published notes</span>
       </div>
-      <div>
+      <div class="bento-card">
         <b>{String(tagCounts.length).padStart(2, '0')}</b>
         <span class="zh-only">探索主题</span>
         <span class="en-only">topics explored</span>
       </div>
-      <div>
+      <div class="bento-card">
         <b>{(hanTotal / 1000).toFixed(1)}k</b>
         <span class="zh-only">累计汉字数*</span>
         <span class="en-only">Han characters*</span>

@@ -38,8 +38,8 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       </span>
     </p>
 
-    <section class="topic-orbits" aria-label="Long-term columns">
-      <a class="topic-orbit topic-orbit-space" href="#space">
+    <section class="topic-orbits" aria-label="Long-term columns" data-bento-grid>
+      <a class="bento-card topic-orbit topic-orbit-space" data-tilt href="#space">
         <span class="topic-orbit-mark">✦</span>
         <p>ORBIT 01</p>
         <h2>
@@ -50,7 +50,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         <span class="en-only">Rockets, growth, and long horizons.</span>
         <b>↓</b>
       </a>
-      <a class="topic-orbit topic-orbit-ai" href="#ai">
+      <a class="bento-card topic-orbit topic-orbit-ai" data-tilt href="#ai">
         <span class="topic-orbit-mark">◎</span>
         <p>ORBIT 02</p>
         <h2>
@@ -62,7 +62,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         <span class="en-only">Tools, systems, better questions.</span>
         <b>↓</b>
       </a>
-      <a class="topic-orbit topic-orbit-play" href="#play">
+      <a class="bento-card topic-orbit topic-orbit-play" data-tilt href="#play">
         <span class="topic-orbit-mark">✧</span>
         <p>ORBIT 03</p>
         <h2>
@@ -94,8 +94,8 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       </div>
     </section>
 
-    <section class="column-notes" aria-label="Column guide">
-      <article id="space">
+    <section class="column-notes" aria-label="Column guide" data-bento-grid>
+      <article class="bento-card" id="space">
         <p class="eyebrow">ORBIT 01 / COSMOS</p>
         <h2>
           <span class="zh-only">宇宙档案</span>
@@ -110,7 +110,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
           <span class="en-only">Read the SpaceX essay</span> <b>↗</b>
         </a>
       </article>
-      <article id="ai">
+      <article class="bento-card" id="ai">
         <p class="eyebrow">ORBIT 02 / TECH</p>
         <h2>
           <span class="zh-only">科技</span>
@@ -124,7 +124,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
           </span>
         </p>
       </article>
-      <article id="play">
+      <article class="bento-card" id="play">
         <p class="eyebrow">ORBIT 03 / FICTION</p>
         <h2>
           <span class="zh-only">次元档案</span>

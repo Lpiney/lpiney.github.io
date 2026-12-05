@@ -24,7 +24,8 @@ const { zhMinutes, enMinutes } = readingTime(post.body ?? '');
 const tagCounts = await getTagCounts();
 ---
 
-<article class="post-card">
+<article class="bento-card post-card">
+  <span class="post-accent-bar" aria-hidden="true"></span>
   <div class="post-number">{String(index + 1).padStart(2, '0')}</div>
   <div class="post-card-main">
     <div class="eyebrow">

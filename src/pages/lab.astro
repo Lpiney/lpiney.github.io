@@ -23,12 +23,15 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       <span class="zh-only">项目、实验与正在成形的想法。</span>
       <span class="en-only">Projects, experiments, and ideas still taking shape.</span>
     </p>
-    <div class="lab-grid">
+    <div class="lab-grid" data-bento-grid>
       {projects.map((project) => (
-        <article class="lab-card">
+        <article class="bento-card lab-card" data-tilt>
           <div class="lab-card-top">
             <span>{project.data.category}</span>
-            <b>{project.data.status}</b>
+            <span class="lab-status">
+              <i class="status-dot" data-status={project.data.status.toLowerCase()} aria-hidden="true" />
+              <b>{project.data.status}</b>
+            </span>
           </div>
           <h2>{project.data.title}</h2>
           <p class="zh-only">{project.data.summaryZh}</p>

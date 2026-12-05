@@ -10,12 +10,13 @@ const links = [
 ];
 ---
 
-<header class="nav-shell" data-nav-shell>
+<header class="nav-bar" data-nav-bar>
   <nav class="nav container" aria-label="Primary navigation">
     <a class="brand" href={base} aria-label="Bruce Log home">
       <span aria-hidden="true">✦</span> BRUCE<span class="brand-fade">.LOG</span>
     </a>
-    <div class="nav-links">
+    <div class="nav-links" data-nav-links>
+      <span class="nav-pill" data-nav-pill aria-hidden="true"></span>
       {links.map((link) => (
         <a class:list={[{ active: active === link.id }]} href={link.href}>
           <span class="zh-only">{link.zh}</span>
@@ -72,14 +73,14 @@ const links = [
       </button>
     </div>
   </nav>
-  <div class="nav-drawer" id="mobile-nav-drawer" data-nav-drawer hidden>
-    <div class="nav-drawer-inner container">
-      {links.map((link) => (
-        <a class:list={[{ active: active === link.id }]} href={link.href}>
-          <span class="zh-only">{link.zh}</span>
-          <span class="en-only">{link.en}</span>
-        </a>
-      ))}
-    </div>
-  </div>
 </header>
+<div class="nav-drawer" id="mobile-nav-drawer" data-nav-drawer hidden>
+  <div class="nav-drawer-inner container">
+    {links.map((link) => (
+      <a class:list={[{ active: active === link.id }]} href={link.href}>
+        <span class="zh-only">{link.zh}</span>
+        <span class="en-only">{link.en}</span>
+      </a>
+    ))}
+  </div>
+</div>

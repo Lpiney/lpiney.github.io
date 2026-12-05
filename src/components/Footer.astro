@@ -1,0 +1,14 @@
+---
+interface Props {
+  zh?: string;
+  en?: string;
+}
+
+const { zh = '以好奇心持续运行', en = 'Running on curiosity' } = Astro.props;
+---
+
+<footer class="footer container">
+  <span>© {new Date().getFullYear()} BRUCE LOG</span>
+  <span class="zh-only">{zh}</span>
+  <span class="en-only">{en}</span>
+</footer>

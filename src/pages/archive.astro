@@ -37,7 +37,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       <span class="zh-only">没有匹配的记录。</span>
       <span class="en-only">No matching notes.</span>
     </p>
-    <div class="post-list archive-list" data-search-list data-search-index={`${base}search-index.json`}>
+    <div class="post-list archive-list" data-bento-grid data-search-list data-search-index={`${base}search-index.json`}>
       {posts.map((post, index) => (
         <div data-search-item data-search-id={post.id}>
           <PostCard {post} {index} />

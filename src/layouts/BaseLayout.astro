@@ -68,6 +68,8 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
     )}
   </head>
   <body>
+    <div class="bg-nebula" aria-hidden="true"></div>
+    <div class="bg-grid-spotlight" aria-hidden="true"></div>
     <a class="skip-link" href="#main-content">
       <span class="zh-only">跳到主要内容</span>
       <span class="en-only">Skip to content</span>
@@ -83,203 +85,453 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
       ↑
     </button>
     <script is:inline>
-      const langKey = 'bruce-language';
-      const themeKey = 'bruce-theme';
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const syncGiscusTheme = (theme) => {
-        const iframe = document.querySelector('iframe.giscus-frame');
-        if (!iframe?.contentWindow) return;
-        iframe.contentWindow.postMessage(
-          { giscus: { setConfig: { theme: theme === 'light' ? 'light' : 'transparent_dark' } } },
-          'https://giscus.app',
-        );
-      };
-      const setTheme = (theme, suppressTransition = false) => {
-        const nextTheme = theme === 'light' ? 'light' : 'dark';
-        if (suppressTransition) {
-          document.documentElement.classList.add('theme-transitioning');
-        }
-        document.documentElement.dataset.theme = nextTheme;
-        try {
-          localStorage.setItem(themeKey, nextTheme);
-        } catch {}
-        const themeMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeMeta) themeMeta.setAttribute('content', nextTheme === 'light' ? '#f6f5f2' : '#0c0d10');
-        document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-          button.setAttribute('aria-pressed', String(nextTheme === 'light'));
-        });
-        syncGiscusTheme(nextTheme);
-        if (suppressTransition) {
-          void document.documentElement.offsetWidth;
-          requestAnimationFrame(() => document.documentElement.classList.remove('theme-transitioning'));
-        }
-      };
-      const setLanguage = (language) => {
-        const nextLanguage = language === 'en' ? 'en' : 'zh';
-        document.documentElement.dataset.lang = nextLanguage;
-        document.documentElement.lang = nextLanguage === 'zh' ? 'zh-CN' : 'en';
-        try {
-          localStorage.setItem(langKey, nextLanguage);
-        } catch {}
-        const toTopLabel = nextLanguage === 'zh' ? '返回顶部' : 'Back to top';
-        document.querySelectorAll('[data-to-top]').forEach((button) => button.setAttribute('aria-label', toTopLabel));
-        const themeToggleLabel = nextLanguage === 'zh' ? '切换深浅主题' : 'Toggle color theme';
-        document
-          .querySelectorAll('[data-theme-toggle]')
-          .forEach((button) => button.setAttribute('aria-label', themeToggleLabel));
-        const menuToggleLabel = nextLanguage === 'zh' ? '展开导航菜单' : 'Toggle navigation menu';
-        document
-          .querySelectorAll('[data-nav-toggle]')
-          .forEach((button) => button.setAttribute('aria-label', menuToggleLabel));
-      };
-      let storedLang = 'zh';
-      let storedTheme = 'dark';
-      try {
-        storedLang = localStorage.getItem(langKey) === 'en' ? 'en' : 'zh';
-        storedTheme = localStorage.getItem(themeKey) === 'light' ? 'light' : 'dark';
-      } catch {}
-      setTheme(storedTheme, false);
-      setLanguage(storedLang);
-      document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-        button.addEventListener('click', () => {
-          setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true);
-        });
-      });
-      document.querySelectorAll('[data-language-toggle]').forEach((button) => {
-        button.addEventListener('click', () => {
-          setLanguage(document.documentElement.dataset.lang === 'zh' ? 'en' : 'zh');
-          if (!reduceMotion.matches) {
-            document.querySelector('main')?.animate(
-              [
-                { opacity: 0.35, transform: 'translateY(4px)' },
-                { opacity: 1, transform: 'none' },
-              ],
-              {
-                duration: 200,
-                easing: 'cubic-bezier(.16, 1, .3, 1)',
-              },
-            );
-          }
-        });
-      });
-      const progress = document.querySelector('[data-scroll-progress]');
-      const toTop = document.querySelector('[data-to-top]');
-      const updateScrollUI = () => {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const ratio = max > 0 ? window.scrollY / max : 0;
-        document.documentElement.classList.toggle('is-scrolled', window.scrollY > 8);
-        if (progress) progress.style.transform = `scaleX(${ratio})`;
-        if (toTop) toTop.classList.toggle('is-visible', window.scrollY > 520);
-      };
-      window.addEventListener('scroll', updateScrollUI, { passive: true });
-      toTop?.addEventListener('click', () =>
-        window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' }),
-      );
-      updateScrollUI();
+      (() => {
+        const langKey = 'bruce-language';
+        const themeKey = 'bruce-theme';
+        const root = document.documentElement;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-      // 移动端轻量导航抽屉：单行顶栏溢出防护与 ESC/外点关闭。
-      const navShell = document.querySelector('[data-nav-shell]');
-      const navToggle = document.querySelector('[data-nav-toggle]');
-      const navDrawer = document.querySelector('[data-nav-drawer]');
-      const setDrawerOpen = (open) => {
-        if (!navToggle || !navDrawer) return;
-        navToggle.setAttribute('aria-expanded', String(open));
-        navDrawer.hidden = !open;
-        navShell?.classList.toggle('is-menu-open', open);
-      };
-      navToggle?.addEventListener('click', () => {
-        const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
-        setDrawerOpen(!isOpen);
-      });
-      navDrawer?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setDrawerOpen(false)));
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') setDrawerOpen(false);
-      });
-      document.addEventListener('click', (event) => {
-        if (navShell && !navShell.contains(event.target)) setDrawerOpen(false);
-      });
-      window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
-        if (event.matches) setDrawerOpen(false);
-      });
+        // 1. 双主题管理 + 圆形光圈扩散转场（Circular Reveal）+ Giscus 联动
+        const syncGiscusTheme = (theme) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe?.contentWindow) return;
+          iframe.contentWindow.postMessage(
+            { giscus: { setConfig: { theme: theme === 'light' ? 'light' : 'transparent_dark' } } },
+            'https://giscus.app',
+          );
+        };
 
-      // 代码块 32px 固定顶栏 + Copy 按钮（与 <pre> 横向滚动彻底分离）+ 表格横滑容器。
-      document.querySelectorAll('.prose pre').forEach((pre) => {
-        if (pre.closest('.code-block')) return;
-        const wrapper = document.createElement('div');
-        wrapper.className = 'code-block';
-        const header = document.createElement('div');
-        header.className = 'code-block-header';
-        const lang = document.createElement('span');
-        lang.className = 'code-block-lang';
-        lang.textContent = (pre.getAttribute('data-language') || 'text').toLowerCase();
-        const copyBtn = document.createElement('button');
-        copyBtn.type = 'button';
-        copyBtn.className = 'code-copy-btn';
-        copyBtn.textContent = 'Copy';
-        let resetTimer;
-        copyBtn.addEventListener('click', async () => {
-          const codeText = (pre.querySelector('code')?.textContent ?? pre.textContent ?? '').replace(/\n$/, '');
-          let copied = false;
+        const applyTheme = (theme, suppressTransition = false) => {
+          const nextTheme = theme === 'light' ? 'light' : 'dark';
+          if (suppressTransition) root.classList.add('theme-transitioning');
+          root.dataset.theme = nextTheme;
           try {
-            if (navigator.clipboard?.writeText) {
-              await navigator.clipboard.writeText(codeText);
-              copied = true;
-            }
+            localStorage.setItem(themeKey, nextTheme);
           } catch {}
-          if (!copied) {
-            const area = document.createElement('textarea');
-            area.value = codeText;
-            area.style.position = 'fixed';
-            area.style.opacity = '0';
-            document.body.appendChild(area);
-            area.select();
-            try {
-              document.execCommand('copy');
-            } catch {}
-            area.remove();
+          const themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute('content', nextTheme === 'light' ? '#f6f5f2' : '#0c0d10');
+          document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(nextTheme === 'light'));
+          });
+          syncGiscusTheme(nextTheme);
+          if (suppressTransition) {
+            void root.offsetWidth;
+            requestAnimationFrame(() => root.classList.remove('theme-transitioning'));
           }
-          clearTimeout(resetTimer);
-          copyBtn.textContent = 'Copied ✓';
-          copyBtn.classList.add('is-copied');
-          resetTimer = setTimeout(() => {
-            copyBtn.textContent = 'Copy';
-            copyBtn.classList.remove('is-copied');
-          }, 1500);
+        };
+
+        const toggleThemeWithReveal = (event, button) => {
+          const nextTheme = root.dataset.theme === 'light' ? 'dark' : 'light';
+          if (reduceMotion.matches || typeof document.startViewTransition !== 'function') {
+            applyTheme(nextTheme, true);
+            return;
+          }
+          const rect = button.getBoundingClientRect();
+          const x = event.clientX || rect.left + rect.width / 2;
+          const y = event.clientY || rect.top + rect.height / 2;
+          const maxRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+          root.dataset.vt = 'theme';
+          const transition = document.startViewTransition(() => applyTheme(nextTheme, false));
+          transition.ready
+            .then(() => {
+              root.animate(
+                {
+                  clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxRadius}px at ${x}px ${y}px)`],
+                },
+                {
+                  duration: 460,
+                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  pseudoElement: '::view-transition-new(root)',
+                },
+              );
+            })
+            .catch(() => {});
+          transition.finished
+            .finally(() => {
+              delete root.dataset.vt;
+            })
+            .catch(() => {});
+        };
+
+        // 2. 双语切换 + 导航栏弹性滑动胶囊联动
+        let refreshNavPill = () => {};
+        let refreshTocSpy = () => {};
+
+        const setLanguage = (language) => {
+          const nextLanguage = language === 'en' ? 'en' : 'zh';
+          root.dataset.lang = nextLanguage;
+          root.lang = nextLanguage === 'zh' ? 'zh-CN' : 'en';
+          try {
+            localStorage.setItem(langKey, nextLanguage);
+          } catch {}
+          const toTopLabel = nextLanguage === 'zh' ? '返回顶部' : 'Back to top';
+          document.querySelectorAll('[data-to-top]').forEach((button) => button.setAttribute('aria-label', toTopLabel));
+          const themeLabel = nextLanguage === 'zh' ? '切换深浅主题' : 'Toggle color theme';
+          document
+            .querySelectorAll('[data-theme-toggle]')
+            .forEach((button) => button.setAttribute('aria-label', themeLabel));
+          const menuLabel = nextLanguage === 'zh' ? '展开导航菜单' : 'Toggle navigation menu';
+          document
+            .querySelectorAll('[data-nav-toggle]')
+            .forEach((button) => button.setAttribute('aria-label', menuLabel));
+          requestAnimationFrame(() => {
+            refreshNavPill();
+            refreshTocSpy();
+          });
+        };
+
+        let storedLang = 'zh';
+        let storedTheme = 'dark';
+        try {
+          storedLang = localStorage.getItem(langKey) === 'en' ? 'en' : 'zh';
+          storedTheme = localStorage.getItem(themeKey) === 'light' ? 'light' : 'dark';
+        } catch {}
+        applyTheme(storedTheme, false);
+        setLanguage(storedLang);
+
+        document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+          button.addEventListener('click', (event) => toggleThemeWithReveal(event, button));
         });
-        header.append(lang, copyBtn);
-        pre.parentNode?.insertBefore(wrapper, pre);
-        wrapper.append(header, pre);
-      });
 
-      document.querySelectorAll('.prose table').forEach((table) => {
-        if (table.closest('.table-wrap')) return;
-        const wrap = document.createElement('div');
-        wrap.className = 'table-wrap';
-        table.parentNode?.insertBefore(wrap, table);
-        wrap.append(table);
-      });
+        document.querySelectorAll('[data-language-toggle]').forEach((button) => {
+          button.addEventListener('click', () => {
+            setLanguage(root.dataset.lang === 'zh' ? 'en' : 'zh');
+            if (!reduceMotion.matches) {
+              document.querySelector('main')?.animate(
+                [
+                  { opacity: 0.35, transform: 'translateY(4px)' },
+                  { opacity: 1, transform: 'none' },
+                ],
+                { duration: 200, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+              );
+            }
+          });
+        });
 
-      // 滚动入场：元素进入视口时才显现；同一批次内错落，延迟最多 4 步。
-      const revealTargets = document.querySelectorAll(
-        '.post-card, .lab-card, .topic-orbit, .column-notes article, .metric-grid > div, .bar-list, .year-list, .related-notes, .article-pagination, .home-start',
-      );
-      if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries
-              .filter((entry) => entry.isIntersecting)
-              .forEach((entry, index) => {
-                entry.target.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 70}ms`);
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-              });
-          },
-          { rootMargin: '0px 0px -8% 0px' },
+        // 3. 桌面端导航栏弹性滑动胶囊
+        const navLinksWrap = document.querySelector('[data-nav-links]');
+        const navPill = document.querySelector('[data-nav-pill]');
+        if (navLinksWrap && navPill) {
+          const navItems = [...navLinksWrap.querySelectorAll('a')];
+          const placePill = (target) => {
+            if (!target || target.offsetWidth === 0) {
+              navPill.style.opacity = '0';
+              return;
+            }
+            navPill.style.setProperty('--pill-x', `${target.offsetLeft - 8}px`);
+            navPill.style.setProperty('--pill-w', `${target.offsetWidth + 16}px`);
+            navPill.style.opacity = '1';
+          };
+          const activeLink = () => navLinksWrap.querySelector('a.active');
+          refreshNavPill = () => placePill(activeLink());
+          navItems.forEach((link) => {
+            link.addEventListener('mouseenter', () => placePill(link));
+            link.addEventListener('focus', () => placePill(link));
+          });
+          navLinksWrap.addEventListener('mouseleave', () => placePill(activeLink()));
+          navLinksWrap.addEventListener('focusout', (event) => {
+            if (!navLinksWrap.contains(event.relatedTarget)) placePill(activeLink());
+          });
+          window.addEventListener('resize', refreshNavPill, { passive: true });
+          requestAnimationFrame(refreshNavPill);
+        }
+
+        // 4. 滚动状态（毛玻璃悬浮态、文章发光进度条、返回顶部）
+        const progress = document.querySelector('[data-scroll-progress]');
+        const toTop = document.querySelector('[data-to-top]');
+        const updateScrollUI = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          root.classList.toggle('is-scrolled', window.scrollY > 8);
+          if (progress) progress.style.transform = `scaleX(${ratio})`;
+          if (toTop) toTop.classList.toggle('is-visible', window.scrollY > 420);
+        };
+        window.addEventListener('scroll', updateScrollUI, { passive: true });
+        toTop?.addEventListener('click', () =>
+          window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' }),
         );
-        revealTargets.forEach((target) => observer.observe(target));
-      } else {
-        revealTargets.forEach((target) => target.classList.add('is-visible'));
-      }
+        updateScrollUI();
+
+        // 5. 移动端轻量导航抽屉（与毛玻璃顶栏为同级兄弟，零层叠上下文阻塞）
+        const navBar = document.querySelector('[data-nav-bar]');
+        const navToggle = document.querySelector('[data-nav-toggle]');
+        const navDrawer = document.querySelector('[data-nav-drawer]');
+        const setDrawerOpen = (open) => {
+          if (!navToggle || !navDrawer) return;
+          navToggle.setAttribute('aria-expanded', String(open));
+          navDrawer.hidden = !open;
+          navBar?.classList.toggle('is-menu-open', open);
+        };
+        navToggle?.addEventListener('click', () => {
+          setDrawerOpen(navToggle.getAttribute('aria-expanded') !== 'true');
+        });
+        navDrawer?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setDrawerOpen(false)));
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') setDrawerOpen(false);
+        });
+        document.addEventListener('click', (event) => {
+          if (navBar && navDrawer && !navBar.contains(event.target) && !navDrawer.contains(event.target)) {
+            setDrawerOpen(false);
+          }
+        });
+        window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+          if (event.matches) setDrawerOpen(false);
+        });
+
+        // 6. 代码块 32px 固定顶栏 + Copy 按钮 + 表格横滑包装
+        document.querySelectorAll('.prose pre').forEach((pre) => {
+          if (pre.closest('.code-block')) return;
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block';
+          const header = document.createElement('div');
+          header.className = 'code-block-header';
+          const lang = document.createElement('span');
+          lang.className = 'code-block-lang';
+          lang.textContent = (pre.getAttribute('data-language') || 'text').toLowerCase();
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'code-copy-btn';
+          copyBtn.textContent = 'Copy';
+          let resetTimer;
+          copyBtn.addEventListener('click', async () => {
+            const codeText = (pre.querySelector('code')?.textContent ?? pre.textContent ?? '').replace(/\n$/, '');
+            try {
+              if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(codeText);
+            } catch {}
+            clearTimeout(resetTimer);
+            copyBtn.textContent = 'Copied ✓';
+            copyBtn.classList.add('is-copied');
+            resetTimer = setTimeout(() => {
+              copyBtn.textContent = 'Copy';
+              copyBtn.classList.remove('is-copied');
+            }, 1500);
+          });
+          header.append(lang, copyBtn);
+          pre.parentNode?.insertBefore(wrapper, pre);
+          wrapper.append(header, pre);
+        });
+
+        document.querySelectorAll('.prose table').forEach((table) => {
+          if (table.closest('.table-wrap')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'table-wrap';
+          table.parentNode?.insertBefore(wrap, table);
+          wrap.append(table);
+        });
+
+        // 7. 精细指针专属：单 rAF 节流 Bento 联动边框流光 + 轻 3D 倾角(±2.5deg) + 背景坐标探照灯 + 磁性 CTA(<=4px)
+        if (finePointer.matches && !reduceMotion.matches) {
+          const grids = [...document.querySelectorAll('[data-bento-grid]')];
+          const magnetics = [...document.querySelectorAll('[data-magnetic]')];
+          let pointerX = -9999;
+          let pointerY = -9999;
+          let rafId = 0;
+
+          const updatePointerEffects = () => {
+            rafId = 0;
+            root.style.setProperty('--spot-x', `${pointerX}px`);
+            root.style.setProperty('--spot-y', `${pointerY}px`);
+            root.classList.add('has-pointer');
+
+            grids.forEach((grid) => {
+              const gridRect = grid.getBoundingClientRect();
+              const nearGrid =
+                pointerX >= gridRect.left - 240 &&
+                pointerX <= gridRect.right + 240 &&
+                pointerY >= gridRect.top - 240 &&
+                pointerY <= gridRect.bottom + 240;
+              const cards = grid.querySelectorAll('.bento-card');
+              cards.forEach((card) => {
+                if (!nearGrid) return;
+                const rect = card.getBoundingClientRect();
+                const lx = pointerX - rect.left;
+                const ly = pointerY - rect.top;
+                card.style.setProperty('--mouse-x', `${lx}px`);
+                card.style.setProperty('--mouse-y', `${ly}px`);
+
+                if (card.hasAttribute('data-tilt')) {
+                  const inside = lx >= 0 && lx <= rect.width && ly >= 0 && ly <= rect.height;
+                  if (inside) {
+                    const nx = (lx / rect.width - 0.5) * 2;
+                    const ny = (ly / rect.height - 0.5) * 2;
+                    const rx = Math.max(-2.5, Math.min(2.5, -ny * 2.5));
+                    const ry = Math.max(-2.5, Math.min(2.5, nx * 2.5));
+                    card.style.setProperty('--tilt-x', `${rx.toFixed(2)}deg`);
+                    card.style.setProperty('--tilt-y', `${ry.toFixed(2)}deg`);
+                  } else {
+                    card.style.setProperty('--tilt-x', '0deg');
+                    card.style.setProperty('--tilt-y', '0deg');
+                  }
+                }
+              });
+            });
+
+            magnetics.forEach((el) => {
+              const rect = el.getBoundingClientRect();
+              const inside =
+                pointerX >= rect.left - 12 &&
+                pointerX <= rect.right + 12 &&
+                pointerY >= rect.top - 12 &&
+                pointerY <= rect.bottom + 12;
+              if (inside) {
+                const dx = Math.max(-4, Math.min(4, (pointerX - (rect.left + rect.width / 2)) * 0.14));
+                const dy = Math.max(-4, Math.min(4, (pointerY - (rect.top + rect.height / 2)) * 0.2));
+                el.style.setProperty('--mag-x', `${dx.toFixed(2)}px`);
+                el.style.setProperty('--mag-y', `${dy.toFixed(2)}px`);
+              } else {
+                el.style.setProperty('--mag-x', '0px');
+                el.style.setProperty('--mag-y', '0px');
+              }
+            });
+          };
+
+          window.addEventListener(
+            'pointermove',
+            (event) => {
+              pointerX = event.clientX;
+              pointerY = event.clientY;
+              if (!rafId) rafId = requestAnimationFrame(updatePointerEffects);
+            },
+            { passive: true },
+          );
+
+          document.addEventListener('pointerleave', () => {
+            root.classList.remove('has-pointer');
+            document.querySelectorAll('[data-tilt]').forEach((card) => {
+              card.style.setProperty('--tilt-x', '0deg');
+              card.style.setProperty('--tilt-y', '0deg');
+            });
+            magnetics.forEach((el) => {
+              el.style.setProperty('--mag-x', '0px');
+              el.style.setProperty('--mag-y', '0px');
+            });
+          });
+        }
+
+        // 8. 首屏 400ms 等宽字符解码 & 遥测数字滚入（仅触发一次，含兜底）
+        if (!reduceMotion.matches) {
+          const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/·';
+          document.querySelectorAll('[data-scramble]').forEach((el) => {
+            const target = el.getAttribute('data-scramble') || el.textContent || '';
+            const start = performance.now();
+            const duration = 400;
+            const step = (now) => {
+              const p = Math.min(1, (now - start) / duration);
+              const settled = Math.floor(p * target.length);
+              el.textContent = [...target]
+                .map((ch, idx) =>
+                  idx < settled || ch === ' ' || ch === '/' ? ch : glyphs[Math.floor(Math.random() * glyphs.length)],
+                )
+                .join('');
+              if (p < 1) requestAnimationFrame(step);
+              else el.textContent = target;
+            };
+            requestAnimationFrame(step);
+          });
+
+          document.querySelectorAll('[data-count]').forEach((el) => {
+            const target = Number(el.getAttribute('data-count') || '0');
+            if (!Number.isFinite(target) || target <= 0) return;
+            const start = performance.now();
+            const duration = 420;
+            const step = (now) => {
+              const p = Math.min(1, (now - start) / duration);
+              const eased = 1 - Math.pow(1 - p, 3);
+              const val = Math.round(eased * target);
+              el.textContent = String(val).padStart(2, '0');
+              if (p < 1) requestAnimationFrame(step);
+              else el.textContent = String(target).padStart(2, '0');
+            };
+            requestAnimationFrame(step);
+          });
+        }
+
+        // 9. 视口入场动画 + 防卡死安全兜底（绝不卡死在 opacity: 0）
+        const revealTargets = [
+          ...document.querySelectorAll(
+            '.post-card, .lab-card, .topic-orbit, .column-notes article, .metric-grid > div, .bar-list, .year-list, .related-notes, .article-pagination',
+          ),
+        ].filter((el) => !el.closest('.home-bento'));
+
+        const revealIfNearViewport = () => {
+          const vh = window.innerHeight || 900;
+          revealTargets.forEach((el) => {
+            if (el.classList.contains('is-visible')) return;
+            const rect = el.getBoundingClientRect();
+            if (rect.top < vh * 1.05) el.classList.add('is-visible');
+          });
+        };
+
+        if ('IntersectionObserver' in window && !reduceMotion.matches) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries
+                .filter((entry) => entry.isIntersecting)
+                .forEach((entry, index) => {
+                  entry.target.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 55}ms`);
+                  entry.target.classList.add('is-visible');
+                  observer.unobserve(entry.target);
+                });
+            },
+            { rootMargin: '0px 0px -4% 0px', threshold: 0.01 },
+          );
+          revealTargets.forEach((target) => observer.observe(target));
+          setTimeout(revealIfNearViewport, 700);
+          window.addEventListener('scroll', revealIfNearViewport, { passive: true });
+        } else {
+          revealTargets.forEach((target) => target.classList.add('is-visible'));
+        }
+
+        // 10. 文章页右侧 220px Sticky Scroll-Spy 目录与滑动指示竖条
+        const tocBody = document.querySelector('[data-toc-body]');
+        const tocIndicator = document.querySelector('[data-toc-indicator]');
+        if (tocBody && tocIndicator) {
+          const syncActiveToc = () => {
+            const langClass = root.dataset.lang === 'en' ? '.lang-en' : '.lang-zh';
+            const activeList = tocBody.querySelector(`ol${langClass}`);
+            if (!activeList) {
+              tocIndicator.style.opacity = '0';
+              return;
+            }
+            const links = [...activeList.querySelectorAll('a[href^="#"]')];
+            if (!links.length) {
+              tocIndicator.style.opacity = '0';
+              return;
+            }
+            let currentLink = links[0];
+            for (const link of links) {
+              const id = decodeURIComponent(link.getAttribute('href')?.slice(1) || '');
+              const heading = document.getElementById(id);
+              if (heading && heading.getBoundingClientRect().top <= 128) {
+                currentLink = link;
+              }
+            }
+            links.forEach((link) => link.classList.toggle('is-active', link === currentLink));
+            const bodyRect = tocBody.getBoundingClientRect();
+            const linkRect = currentLink.getBoundingClientRect();
+            if (linkRect.height > 0) {
+              tocIndicator.style.transform = `translateY(${Math.round(linkRect.top - bodyRect.top)}px)`;
+              tocIndicator.style.height = `${Math.round(linkRect.height)}px`;
+              tocIndicator.style.opacity = '1';
+            }
+          };
+          refreshTocSpy = syncActiveToc;
+          let spyRaf = 0;
+          const scheduleSpy = () => {
+            if (!spyRaf) {
+              spyRaf = requestAnimationFrame(() => {
+                spyRaf = 0;
+                syncActiveToc();
+              });
+            }
+          };
+          window.addEventListener('scroll', scheduleSpy, { passive: true });
+          window.addEventListener('resize', scheduleSpy, { passive: true });
+          document.querySelector('[data-article-toc]')?.addEventListener('toggle', scheduleSpy);
+          requestAnimationFrame(syncActiveToc);
+        }
+      })();
     </script>
   </body>
 </html>
