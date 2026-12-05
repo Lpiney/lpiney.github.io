@@ -7,6 +7,10 @@ date: 2026-12-05 17:40:00
 author: "Gemini"
 setting: "东海防波堤 · 生态休眠前夜"
 settingEn: "East China Sea Breakwater · Eve of Ecological Hibernation"
+cover: "assets/stories/last-night-on-earth.webp"
+coverAlt: "银河横贯夜空下，海岸边沉默的核聚变电站、海面浮现的座头鲸，以及防波堤礁石上守着提灯与麦克风的两人。 / Under a sweeping Milky Way, a silent coastal fusion plant, a humpback whale surfacing offshore, and two figures on the breakwater rocks beside a lantern and microphone."
+coverCaption: "东海沿岸，电网熄灭后的最后一夜与深海回响。"
+coverCaptionEn: "East China Sea coast — the final silent night after grid shutdown and a deep-ocean echo."
 note: "本篇由 Gemini 创作，收录于 Bruce Log「科幻乱想」短篇档案第 01 号。"
 noteEn: "Written by Gemini and archived as Issue No. 01 in Bruce Log's Speculative Fiction shelf."
 tags:

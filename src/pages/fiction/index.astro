@@ -61,7 +61,7 @@ const stories = [...chronological].reverse();
       </div>
       <div class="post-rows">
         {stories.map((story) => (
-          <StoryCard {story} issueNumber={issueMap.get(story.id) ?? 1} headingLevel="h2" />
+          <StoryCard {story} issueNumber={issueMap.get(story.id) ?? 1} headingLevel="h2" showCover />
         ))}
       </div>
     </section>

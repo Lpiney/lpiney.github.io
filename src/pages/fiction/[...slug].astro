@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import Giscus from '../../components/Giscus.astro';
 import { readingTime } from '../../utils/reading-time';
-import { storyTransitionName } from '../../utils/transition';
+import { storyPlateTransitionName, storyTransitionName } from '../../utils/transition';
 
 export async function getStaticPaths() {
   const chronological = (await getCollection('stories', ({ data }) => !data.draft)).sort(
@@ -66,7 +66,7 @@ const jsonLd = {
 >
   <Nav active="fiction" />
   <main class="container story-page" id="main-content">
-    <header class="story-head">
+    <header class:list={['story-head', { 'has-plate': Boolean(story.data.cover) }]}>
       <a class="back-link" href={`${base}fiction/`}>
         <span aria-hidden="true">←</span>
         <span class="zh-only">返回科幻乱想</span>
@@ -119,6 +119,36 @@ const jsonLd = {
         </div>
       )}
     </header>
+
+    {story.data.cover && (
+      <figure class="story-plate fade-in" style="--d: 220ms">
+        <div class="story-plate-frame" style={`view-transition-name: ${storyPlateTransitionName(story.id)}`}>
+          <img
+            src={`${base}${story.data.cover.replace(/^\//, '')}`}
+            alt={story.data.coverAlt || `${story.data.title} · ${story.data.titleEn}`}
+            width="1024"
+            height="434"
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+        {(story.data.coverCaption || story.data.coverCaptionEn) && (
+          <figcaption class="story-plate-caption">
+            <span class="story-plate-index">PLATE {issue}</span>
+            <span class="story-plate-text">
+              {story.data.coverCaptionEn ? (
+                <>
+                  <span class="zh-only">{story.data.coverCaption}</span>
+                  <span class="en-only">{story.data.coverCaptionEn}</span>
+                </>
+              ) : (
+                story.data.coverCaption
+              )}
+            </span>
+          </figcaption>
+        )}
+      </figure>
+    )}
 
     <div class="story-body">
       <article class="prose story-prose">

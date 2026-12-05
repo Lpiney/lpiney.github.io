@@ -31,7 +31,7 @@ const faviconHref =
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-lang="zh" data-theme="dark" data-hero={hero ? '' : undefined}>
+<html lang="zh-CN" data-lang="zh" data-theme="dark" data-snow="on" data-hero={hero ? '' : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -42,14 +42,17 @@ const faviconHref =
         root.classList.add('js');
         let lang = 'zh';
         let theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        let snow = 'on';
         try {
           if (localStorage.getItem('bruce-language') === 'en') lang = 'en';
           const stored = localStorage.getItem('bruce-theme');
           if (stored === 'light' || stored === 'dark') theme = stored;
+          if (localStorage.getItem('bruce-snow') === 'off') snow = 'off';
         } catch {}
         root.dataset.lang = lang;
         root.lang = lang === 'zh' ? 'zh-CN' : 'en';
         root.dataset.theme = theme;
+        root.dataset.snow = snow;
         document
           .querySelector('meta[name="theme-color"]')
           ?.setAttribute('content', theme === 'light' ? '#f4f1ea' : '#0a0b0f');
@@ -114,6 +117,8 @@ const faviconHref =
           zh: {
             top: '返回顶部',
             theme: '切换深浅主题',
+            snowOn: '关闭顶栏落雪',
+            snowOff: '开启顶栏落雪',
             menu: '展开导航菜单',
             copy: '复制',
             copied: '已复制 ✓',
@@ -122,6 +127,8 @@ const faviconHref =
           en: {
             top: 'Back to top',
             theme: 'Toggle color theme',
+            snowOn: 'Turn off header snow',
+            snowOff: 'Turn on header snow',
             menu: 'Toggle navigation menu',
             copy: 'Copy',
             copied: 'Copied ✓',
@@ -171,6 +178,27 @@ const faviconHref =
           if (!stored) applyTheme(event.matches ? 'light' : 'dark', false);
         });
 
+        /* Snow -------------------------------------------------------- */
+        const syncSnowButtons = () => {
+          const on = root.dataset.snow !== 'off';
+          const lang = currentLang();
+          document.querySelectorAll('[data-snow-toggle]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(on));
+            button.setAttribute('aria-label', on ? labels[lang].snowOn : labels[lang].snowOff);
+          });
+        };
+        document.querySelectorAll('[data-snow-toggle]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const next = root.dataset.snow === 'off' ? 'on' : 'off';
+            root.dataset.snow = next;
+            try {
+              localStorage.setItem('bruce-snow', next);
+            } catch {}
+            syncSnowButtons();
+            window.dispatchEvent(new CustomEvent('bruce:snow-change'));
+          });
+        });
+
         /* Language ---------------------------------------------------- */
         let onLanguage = () => {};
         const setLanguage = (lang) => {
@@ -182,6 +210,7 @@ const faviconHref =
           setLabel('[data-to-top]', labels[lang].top);
           setLabel('[data-theme-toggle]', labels[lang].theme);
           setLabel('[data-menu-toggle]', labels[lang].menu);
+          syncSnowButtons();
           document.querySelectorAll('.code-copy:not(.is-copied)').forEach((btn) => {
             btn.textContent = labels[lang].copy;
           });

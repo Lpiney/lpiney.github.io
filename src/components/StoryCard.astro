@@ -1,16 +1,17 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { readingTime } from '../utils/reading-time';
-import { storyTransitionName } from '../utils/transition';
+import { storyPlateTransitionName, storyTransitionName } from '../utils/transition';
 
 interface Props {
   story: CollectionEntry<'stories'>;
   issueNumber: number;
   enableTransition?: boolean;
+  showCover?: boolean;
   headingLevel?: 'h2' | 'h3';
 }
 
-const { story, issueNumber, enableTransition = true, headingLevel = 'h3' } = Astro.props;
+const { story, issueNumber, enableTransition = true, showCover = false, headingLevel = 'h3' } = Astro.props;
 const Heading = headingLevel;
 const date = story.data.date;
 const year = date.getUTCFullYear();
@@ -29,6 +30,20 @@ const { zhMinutes, enMinutes, zhEditionOnly, enEditionOnly } = readingTime(story
     </time>
   </div>
   <div class="post-body">
+    {showCover && story.data.cover && (
+      <div
+        class="story-card-plate"
+        style={enableTransition ? `view-transition-name: ${storyPlateTransitionName(story.id)}` : undefined}
+      >
+        <img
+          src={`${base}${story.data.cover.replace(/^\//, '')}`}
+          alt={story.data.coverAlt || `${story.data.title} · ${story.data.titleEn}`}
+          width="1024"
+          height="434"
+          decoding="async"
+        />
+      </div>
+    )}
     {(story.data.setting || story.data.settingEn) && (
       <p class="story-setting">
         {story.data.settingEn ? (
