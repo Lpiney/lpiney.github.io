@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import PostCard from '../components/PostCard.astro';
+import StoryCard from '../components/StoryCard.astro';
 import SkyHero from '../components/SkyHero.astro';
 import OrbitGlyph from '../components/OrbitGlyph.astro';
 import CelestialBackdrop from '../components/CelestialBackdrop.astro';
@@ -11,6 +12,11 @@ import OrbitalPlate from '../components/OrbitalPlate.astro';
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+const chronologicalStories = (await getCollection('stories', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.date.valueOf() - b.data.date.valueOf(),
+);
+const storyIssueMap = new Map(chronologicalStories.map((story, index) => [story.id, index + 1]));
+const stories = [...chronologicalStories].reverse();
 const projects = (await getCollection('projects')).sort((a, b) => b.data.started.valueOf() - a.data.started.valueOf());
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const origin = Astro.site ?? Astro.url.origin;
@@ -200,9 +206,36 @@ const orbits = [
       </div>
 
       <div class="container home-stage home-stage-bottom">
+        {stories.length > 0 && (
+          <section class="section" aria-labelledby="fiction-title">
+            <div class="section-label" data-reveal>
+              <span class="numeral">03</span>
+              <h2 id="fiction-title">
+                <span class="zh-only">科幻乱想</span>
+                <span class="en-only">Speculative fiction</span>
+              </h2>
+              <p>
+                <span class="zh-only">收集关于未来、深空与人类边界的科幻短篇。</span>
+                <span class="en-only">Short sci-fi stories and late-night daydreams from beyond the orbit.</span>
+              </p>
+              <a class="link" href={`${base}fiction/`}>
+                {String(stories.length).padStart(2, '0')} {stories.length === 1 ? 'STORY' : 'STORIES'}{' '}
+                <span class="arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            </div>
+            <div class="post-rows">
+              {stories.slice(0, 3).map((story) => (
+                <StoryCard {story} issueNumber={storyIssueMap.get(story.id) ?? 1} />
+              ))}
+            </div>
+          </section>
+        )}
+
         <section class="section" aria-labelledby="lab-title">
           <div class="section-label" data-reveal>
-            <span class="numeral">03</span>
+            <span class="numeral">04</span>
             <h2 id="lab-title">
               <span class="zh-only">正在运行的实验</span>
               <span class="en-only">Work in progress</span>

@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import StoryCard from '../../components/StoryCard.astro';
+
+const chronological = (await getCollection('stories', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.date.valueOf() - b.data.date.valueOf(),
+);
+const issueMap = new Map(chronological.map((story, index) => [story.id, index + 1]));
+const stories = [...chronological].reverse();
+---
+
+<BaseLayout
+  title="Fiction · Bruce Log"
+  description="Sci-fi short stories, thought experiments, and speculative daydreams collected on Bruce Log."
+  footer={{ zh: '一些发生在轨道之外的乱想', en: 'Small daydreams from beyond the orbit' }}
+>
+  <Nav active="fiction" />
+  <main class="container page" id="main-content">
+    <header class="page-head">
+      <p class="eyebrow fade-in">03 / FICTION</p>
+      <h1 class="page-title">
+        <span class="zh-only">
+          <span class="rise">
+            <span>
+              科幻<strong>乱想</strong>
+            </span>
+          </span>
+        </span>
+        <span class="en-only">
+          <span class="rise">
+            <span>
+              Speculative <strong>fiction</strong>
+            </span>
+          </span>
+        </span>
+      </h1>
+      <p class="page-lede fade-in" style="--d: 250ms">
+        <span class="zh-only">收集关于未来、深空、人工智能与人类边界的科幻短篇与奇思妙想。</span>
+        <span class="en-only">
+          A quiet shelf for sci-fi short stories, thought experiments, and late-night daydreams about futures yet to
+          arrive.
+        </span>
+      </p>
+    </header>
+
+    <section class="section fiction-section" aria-labelledby="fiction-archive-title">
+      <div class="section-label" data-reveal>
+        <span class="numeral">{String(stories.length).padStart(2, '0')}</span>
+        <h2 id="fiction-archive-title">
+          <span class="zh-only">短篇目录</span>
+          <span class="en-only">Story index</span>
+        </h2>
+        <p>
+          <span class="zh-only">按收录序号归档的科幻短篇，包含原创构想与 AI 协作实验。</span>
+          <span class="en-only">
+            Short stories filed by issue number, spanning original concepts and AI-assisted drafts.
+          </span>
+        </p>
+      </div>
+      <div class="post-rows">
+        {stories.map((story) => (
+          <StoryCard {story} issueNumber={issueMap.get(story.id) ?? 1} headingLevel="h2" />
+        ))}
+      </div>
+    </section>
+
+    <p class="fiction-colophon" data-reveal>
+      <span class="zh-only">
+        ✦ 这里的每一篇都是从某个深夜念头出发的短篇实验——有时由我起草，有时和模型一起把一个画面写完。
+      </span>
+      <span class="en-only">
+        ✦ Each piece here begins from a late-night what-if—some drafted solo, others written in conversation with AI
+        models to follow an image to its end.
+      </span>
+    </p>
+  </main>
+</BaseLayout>

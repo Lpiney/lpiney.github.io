@@ -11,15 +11,27 @@ import {
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: {
-      title: post.data.title,
-      subtitle: post.data.subtitle || '',
-      date: post.data.date.getUTCFullYear(),
-      tag: post.data.tags[0] || 'FIELD NOTE',
-    },
-  }));
+  const stories = await getCollection('stories', ({ data }) => !data.draft);
+  return [
+    ...posts.map((post) => ({
+      params: { slug: post.id },
+      props: {
+        title: post.data.title,
+        subtitle: post.data.subtitle || '',
+        date: post.data.date.getUTCFullYear(),
+        tag: post.data.tags[0] || 'FIELD NOTE',
+      },
+    })),
+    ...stories.map((story) => ({
+      params: { slug: `fiction-${story.id}` },
+      props: {
+        title: story.data.title,
+        subtitle: story.data.subtitle || story.data.titleEn,
+        date: story.data.date.getUTCFullYear(),
+        tag: 'FICTION ARCHIVE',
+      },
+    })),
+  ];
 }
 
 export function GET({ props }: { props: { title: string; subtitle: string; date: number; tag: string } }) {

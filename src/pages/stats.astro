@@ -7,7 +7,10 @@ import { countProseHan } from '../utils/reading-time';
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const hanTotal = posts.reduce((total, post) => total + countProseHan(post.body ?? ''), 0);
+const stories = (await getCollection('stories', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const hanTotal = [...posts, ...stories].reduce((total, entry) => total + countProseHan(entry.body ?? ''), 0);
 const tagCounts = [
   ...posts
     .flatMap((post) => post.data.tags)
@@ -27,7 +30,7 @@ const maxTagCount = Math.max(...tagCounts.map(([, count]) => count), 1);
   <Nav />
   <main class="container page" id="main-content">
     <header class="page-head">
-      <p class="eyebrow fade-in">05 / SIGNALS</p>
+      <p class="eyebrow fade-in">06 / SIGNALS</p>
       <h1 class="page-title">
         <span class="zh-only">
           <span class="rise">
@@ -104,13 +107,21 @@ const maxTagCount = Math.max(...tagCounts.map(([, count]) => count), 1);
               <span>{String(count).padStart(2, '0')} NOTES</span>
             </div>
           ))}
+          {stories.length > 0 && (
+            <div>
+              <b class="numeral">{String(stories.length).padStart(2, '0')}</b>
+              <span>{stories.length === 1 ? 'SCI-FI STORY' : 'SCI-FI STORIES'}</span>
+            </div>
+          )}
         </div>
       </section>
     </div>
 
     <p class="stats-note">
-      <span class="zh-only">* 统计正文中的汉字数量（不含标点与英文）。</span>
-      <span class="en-only">* Counts Han characters in post bodies (excluding punctuation and English).</span>
+      <span class="zh-only">* 统计文章与科幻短篇正文中的汉字数量（不含标点与英文）。</span>
+      <span class="en-only">
+        * Counts Han characters across post and story bodies (excluding punctuation and English).
+      </span>
     </p>
   </main>
 </BaseLayout>

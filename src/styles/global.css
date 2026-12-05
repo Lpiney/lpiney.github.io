@@ -2090,6 +2090,212 @@ html[data-theme="light"] .astro-code span {
 }
 
 /* ------------------------------------------------------------------ */
+/* 14b. Fiction                                                        */
+/* ------------------------------------------------------------------ */
+
+.story-issue .numeral {
+  font-size: 26px;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.story-issue time {
+  font-size: 12px;
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.story-setting {
+  margin-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+html[data-lang="zh"] .story-setting {
+  letter-spacing: 0.1em;
+}
+
+.story-title .story-alt-title {
+  margin-left: 0.55em;
+  font-family: var(--font-display);
+  font-size: 0.78em;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  transition: color var(--dur-1) ease;
+}
+
+html[data-lang="en"] .story-title .story-alt-title {
+  font-family: var(--font-editorial);
+  font-style: normal;
+  font-size: 0.72em;
+  letter-spacing: 0.04em;
+}
+
+.story-row:hover .story-alt-title {
+  color: var(--ink-2);
+}
+
+.fiction-colophon {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  max-width: 44em;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink-3);
+}
+
+.story-page {
+  padding-top: clamp(40px, 6vw, 72px);
+  padding-bottom: 120px;
+}
+
+.story-head,
+.story-body {
+  max-width: 68ch;
+  margin-inline: auto;
+}
+
+.story-head {
+  padding-bottom: 44px;
+  margin-bottom: 56px;
+  border-bottom: 1px solid var(--line);
+}
+
+.story-head .back-link {
+  margin-bottom: 40px;
+}
+
+.story-issue-tag {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.story-head h1 {
+  font-family: var(--font-editorial);
+  font-size: clamp(34px, 5.2vw, 60px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+
+html[data-lang="zh"] .story-head h1 {
+  text-wrap: wrap;
+}
+
+html[data-lang="en"] .story-head h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+}
+
+.story-parallel-title {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2vw, 23px);
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+html[data-lang="en"] .story-parallel-title {
+  font-family: var(--font-editorial);
+  font-style: normal;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+
+.story-head-setting {
+  margin-top: 18px;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+
+.story-head .tag-list {
+  margin-top: 24px;
+}
+
+.story-prose {
+  font-size: 17.5px;
+  line-height: 1.95;
+}
+
+html[data-lang="en"] .story-prose,
+.story-prose .lang-en {
+  font-size: 17.5px;
+  line-height: 1.8;
+}
+
+.story-prose > * + *,
+.story-prose > div > * + * {
+  margin-top: 1.4em;
+}
+
+.story-endmark {
+  margin-top: 56px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.story-endmark::before,
+.story-endmark::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.story-note {
+  margin-top: 40px;
+  padding: 18px 0 18px 20px;
+  border-left: 2px solid var(--line-strong);
+  display: grid;
+  gap: 8px;
+}
+
+.story-note p:last-child {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+.story-foot {
+  margin-top: 64px;
+}
+
+@media (max-width: 640px) {
+  .story-issue .numeral {
+    font-size: 20px;
+  }
+  .story-title .story-alt-title {
+    display: block;
+    margin-left: 0;
+    margin-top: 4px;
+  }
+  .story-head {
+    margin-bottom: 40px;
+    padding-bottom: 32px;
+  }
+  .story-prose {
+    font-size: 16.5px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* 15. Footer & misc                                                   */
 /* ------------------------------------------------------------------ */
 

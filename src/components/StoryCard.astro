@@ -1,0 +1,95 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { readingTime } from '../utils/reading-time';
+import { storyTransitionName } from '../utils/transition';
+
+interface Props {
+  story: CollectionEntry<'stories'>;
+  issueNumber: number;
+  enableTransition?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { story, issueNumber, enableTransition = true, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const date = story.data.date;
+const year = date.getUTCFullYear();
+const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+const day = String(date.getUTCDate()).padStart(2, '0');
+const issue = String(issueNumber).padStart(2, '0');
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const { zhMinutes, enMinutes, zhEditionOnly, enEditionOnly } = readingTime(story.body ?? '');
+---
+
+<article class="post-row story-row" data-reveal>
+  <div class="post-date story-issue">
+    <span class="numeral">No. {issue}</span>
+    <time datetime={date.toISOString()}>
+      {year}.{month}.{day}
+    </time>
+  </div>
+  <div class="post-body">
+    {(story.data.setting || story.data.settingEn) && (
+      <p class="story-setting">
+        {story.data.settingEn ? (
+          <>
+            <span class="zh-only">{story.data.setting}</span>
+            <span class="en-only">{story.data.settingEn}</span>
+          </>
+        ) : (
+          story.data.setting
+        )}
+      </p>
+    )}
+    <Heading class="post-title story-title">
+      <a
+        href={`${base}fiction/${story.id}/`}
+        style={enableTransition ? `view-transition-name: ${storyTransitionName(story.id)}` : undefined}
+      >
+        <span class="zh-only">
+          {story.data.title}
+          <em class="story-alt-title">{story.data.titleEn}</em>
+        </span>
+        <span class="en-only">
+          {story.data.titleEn}
+          <em class="story-alt-title">{story.data.title}</em>
+        </span>
+      </a>
+    </Heading>
+    {(story.data.subtitle || story.data.subtitleEn) && (
+      <p class="post-sub">
+        {story.data.subtitleEn ? (
+          <>
+            <span class="zh-only">{story.data.subtitle}</span>
+            <span class="en-only">{story.data.subtitleEn}</span>
+          </>
+        ) : (
+          story.data.subtitle
+        )}
+      </p>
+    )}
+    <div class="post-meta">
+      <span>{story.data.author}</span>
+      <span>
+        <span class="zh-only">
+          {zhMinutes} 分钟阅读{enEditionOnly ? ' · EN' : ''}
+        </span>
+        <span class="en-only">
+          {enMinutes} min read{zhEditionOnly ? ' · ZH' : ''}
+        </span>
+      </span>
+      {story.data.tags.length > 0 && (
+        <span class="tag-list">
+          {story.data.tags.map((tag) => (
+            <span>{tag}</span>
+          ))}
+        </span>
+      )}
+    </div>
+  </div>
+  <span class="post-arrow" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+      <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+    </svg>
+  </span>
+</article>

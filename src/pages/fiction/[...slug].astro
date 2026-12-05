@@ -1,0 +1,204 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Giscus from '../../components/Giscus.astro';
+import { readingTime } from '../../utils/reading-time';
+import { storyTransitionName } from '../../utils/transition';
+
+export async function getStaticPaths() {
+  const chronological = (await getCollection('stories', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.date.valueOf() - b.data.date.valueOf(),
+  );
+  return chronological.map((story, index) => ({
+    params: { slug: story.id },
+    props: {
+      story,
+      issueNumber: index + 1,
+      previousStory: chronological[index - 1],
+      nextStory: chronological[index + 1],
+    },
+  }));
+}
+
+const { story, issueNumber, previousStory, nextStory } = Astro.props;
+const { Content } = await render(story);
+const issue = String(issueNumber).padStart(2, '0');
+const dateZh = story.data.date.toLocaleDateString('zh-CN', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+const dateEn = story.data.date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const { zhMinutes, enMinutes, zhEditionOnly, enEditionOnly } = readingTime(story.body ?? '');
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ShortStory',
+  name: story.data.title,
+  alternateName: story.data.titleEn,
+  description: story.data.subtitle || story.data.titleEn,
+  datePublished: story.data.date.toISOString(),
+  dateModified: story.data.date.toISOString(),
+  author: { '@type': 'Person', name: story.data.author },
+  publisher: { '@type': 'Organization', name: 'Bruce Log' },
+  genre: 'Science Fiction',
+  inLanguage: ['zh-CN', 'en'],
+  image: new URL(`${base}og/fiction-${story.id}.png`, Astro.site ?? Astro.url.origin).href,
+  mainEntityOfPage: canonical,
+};
+---
+
+<BaseLayout
+  title={`${story.data.title} · ${story.data.titleEn} · Bruce Log`}
+  description={story.data.subtitle || story.data.subtitleEn || story.data.titleEn}
+  image={`${base}og/fiction-${story.id}.png`}
+  article={{ publishedTime: story.data.date.toISOString(), author: story.data.author }}
+  jsonLd={jsonLd}
+  footer={{ zh: '一些发生在轨道之外的乱想', en: 'Small daydreams from beyond the orbit' }}
+>
+  <Nav active="fiction" />
+  <main class="container story-page" id="main-content">
+    <header class="story-head">
+      <a class="back-link" href={`${base}fiction/`}>
+        <span aria-hidden="true">←</span>
+        <span class="zh-only">返回科幻乱想</span>
+        <span class="en-only">Fiction</span>
+      </a>
+      <p class="article-meta">
+        <span class="story-issue-tag">NO. {issue}</span>
+        <i aria-hidden="true">·</i>
+        <time datetime={story.data.date.toISOString()}>
+          <span class="zh-only">{dateZh}</span>
+          <span class="en-only">{dateEn}</span>
+        </time>
+        <i aria-hidden="true">·</i>
+        <span>{story.data.author}</span>
+        <i aria-hidden="true">·</i>
+        <span>
+          <span class="zh-only">
+            {zhMinutes} 分钟阅读{enEditionOnly ? ' · EN' : ''}
+          </span>
+          <span class="en-only">
+            {enMinutes} min read{zhEditionOnly ? ' · ZH' : ''}
+          </span>
+        </span>
+      </p>
+      <h1 style={`view-transition-name: ${storyTransitionName(story.id)}`}>
+        <span class="zh-only">{story.data.title}</span>
+        <span class="en-only">{story.data.titleEn}</span>
+      </h1>
+      <p class="story-parallel-title">
+        <span class="zh-only">{story.data.titleEn}</span>
+        <span class="en-only">{story.data.title}</span>
+      </p>
+      {(story.data.setting || story.data.settingEn) && (
+        <p class="story-head-setting">
+          {story.data.settingEn ? (
+            <>
+              <span class="zh-only">{story.data.setting}</span>
+              <span class="en-only">{story.data.settingEn}</span>
+            </>
+          ) : (
+            story.data.setting
+          )}
+        </p>
+      )}
+      {story.data.tags.length > 0 && (
+        <div class="tag-list">
+          {story.data.tags.map((tag) => (
+            <span>{tag}</span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <div class="story-body">
+      <article class="prose story-prose">
+        <Content />
+        {zhEditionOnly && (
+          <div class="lang-en lang-switch-callout">
+            <span>Prefer reading the complete Chinese short story directly?</span>
+            <button class="lang-switch-btn" type="button" data-set-language="zh">
+              Switch to Chinese edition ↗
+            </button>
+          </div>
+        )}
+        {enEditionOnly && (
+          <div class="lang-zh lang-switch-callout">
+            <span>本篇目前仅有英文完整版，可一键切换阅读全文。</span>
+            <button class="lang-switch-btn" type="button" data-set-language="en">
+              切换至英文完整版 ↗
+            </button>
+          </div>
+        )}
+      </article>
+
+      <div class="story-endmark" aria-hidden="true">
+        <span>✦</span>
+      </div>
+
+      {(story.data.note || story.data.noteEn) && (
+        <aside class="story-note">
+          <p class="eyebrow">
+            <span class="zh-only">收录附记</span>
+            <span class="en-only">Archival note</span>
+          </p>
+          <p>
+            {story.data.noteEn ? (
+              <>
+                <span class="zh-only">{story.data.note}</span>
+                <span class="en-only">{story.data.noteEn}</span>
+              </>
+            ) : (
+              story.data.note
+            )}
+          </p>
+        </aside>
+      )}
+
+      <div class="article-foot story-foot">
+        {(previousStory || nextStory) && (
+          <nav class="pager" aria-label="Story navigation">
+            {previousStory ? (
+              <a href={`${base}fiction/${previousStory.id}/`}>
+                <span>
+                  <span class="zh-only">← 上一篇</span>
+                  <span class="en-only">← Previous</span>
+                </span>
+                <strong>
+                  <span class="zh-only">{previousStory.data.title}</span>
+                  <span class="en-only">{previousStory.data.titleEn}</span>
+                </strong>
+              </a>
+            ) : (
+              <span />
+            )}
+            {nextStory ? (
+              <a href={`${base}fiction/${nextStory.id}/`}>
+                <span>
+                  <span class="zh-only">下一篇 →</span>
+                  <span class="en-only">Next →</span>
+                </span>
+                <strong>
+                  <span class="zh-only">{nextStory.data.title}</span>
+                  <span class="en-only">{nextStory.data.titleEn}</span>
+                </strong>
+              </a>
+            ) : (
+              <span />
+            )}
+          </nav>
+        )}
+        <Giscus />
+      </div>
+    </div>
+  </main>
+</BaseLayout>

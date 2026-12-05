@@ -40,4 +40,24 @@ const projects = defineCollection({
     .strict(),
 });
 
-export const collections = { posts, pages, projects };
+const stories = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './content/stories' }),
+  schema: z
+    .object({
+      title: z.string(),
+      titleEn: z.string(),
+      subtitle: z.string().optional(),
+      subtitleEn: z.string().optional(),
+      date: z.coerce.date(),
+      author: z.string().default('Bruce'),
+      setting: z.string().optional(),
+      settingEn: z.string().optional(),
+      note: z.string().optional(),
+      noteEn: z.string().optional(),
+      tags: z.array(z.string()).default([]),
+      draft: z.boolean().optional(),
+    })
+    .strict(),
+});
+
+export const collections = { posts, pages, projects, stories };
